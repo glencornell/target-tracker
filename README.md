@@ -2,6 +2,8 @@
 
 A Qt-free C++23 library for validated geographic data records, with a separate offline local-record validator. The library stores caller-supplied WGS 84 geographic records; it does not calculate positions or directions, establish measurement accuracy, track moving objects or control hardware.
 
+**Modernization status:** the look-angle functionality and both original CLI workflows are not yet restored. See [#17](https://github.com/glencornell/target-tracker/issues/17) and the [modernization plan](docs/modernization-plan.md). Release readiness remains blocked pending independent numerical validation for the scoped civilian offline use case.
+
 ## Build and test
 
 Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library.

@@ -25,3 +25,5 @@ No independent qualified geodesist has reviewed any new numerical implementation
 Release limitation: the supported library is a passive data-value foundation and offline syntax/domain validator. No transformation, physical accuracy, device, or tracking capability is supported.
 
 **Maintainer decision (2026-12-30):** close #8 for the data-only scope after the reference-domain and retirement evidence is verified. Require independent review before any future numerical functionality is accepted. This is scope acceptance, not independent expert or numerical certification.
+
+**Phase E follow-up:** [#17](https://github.com/glencornell/target-tracker/issues/17) tracks restoration of civilian offline numerical functionality and both named CLI workflows. It requires independent qualified review with traceable reference evidence and prior agreed tolerances; the historical closure of #8 does not satisfy that new gate. #11 remains blocked pending that work.

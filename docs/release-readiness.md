@@ -1,6 +1,8 @@
 # Release readiness
 
-Scope: Qt-free C++23 data-only library and local offline record validator. No legacy API or binary compatibility is promised.
+Current delivered scope: Qt-free C++23 data-only library and local offline record validator. This is an intermediate foundation, not a functional replacement. No legacy API or binary compatibility is promised.
+
+**Release blocker:** [#17](https://github.com/glencornell/target-tracker/issues/17) must be completed before #11 can close. The fixed-site civilian offline look-angle functionality and both named offline CLI workflows (`look-angle-calculator`, `target-tracker`) are missing. Independent qualified numerical review is mandatory; no release is authorized on the current data-only evidence.
 
 ## Technical gates
 
@@ -8,7 +10,8 @@ Scope: Qt-free C++23 data-only library and local offline record validator. No le
 - Build an ordinary Release installation with tests disabled; install the static library, public header, executable and CMake config/export. Relocate the prefix and build/run a separate consumer. Instrumented configurations do not install instrumented artifacts.
 - Verify documentation, example, [review dispositions](review-dispositions.md), [data assurance](data-assurance.md) and [historical attribution](legacy-retirement.md).
 - Dependency inventory: C++ standard library, compiler/runtime and OS tools; no project third-party libraries or network configuration dependencies. No vendored CPM.cmake is necessary.
-- No numeric geospatial functionality exists; independent qualified review is a future acceptance gate for such functionality.
+- Complete #17: approved offline civilian use case, independently reviewed numerical functionality, both named CLI applications within the documented scope, dependency decision and provenance, regression tests and full install/consumer evidence. The current data-only assurance does not meet this gate.
+- Dependency intake for Phase E: prefer pinned vendored CPM.cmake, or reviewed direct vendoring; verify licenses, provenance, transitive dependencies and offline builds. Repeat Qt-free checks for the expanded delivery.
 
 ## Maintainer gates
 
