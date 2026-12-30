@@ -13,11 +13,48 @@ if(NOT MIN_LINE_PERCENT MATCHES "^[0-9]+([.][0-9]+)?$" OR MIN_LINE_PERCENT GREAT
     message(FATAL_ERROR "MIN_LINE_PERCENT must be a number from 0 to 100")
 endif()
 
-foreach(entry IN ITEMS
+# The explicit enrollment list maps retained implementation sources to their
+# instrumented object directories. Check it against the production source tree
+# before reading gcov summaries; missing or stale enrollment is a CI failure.
+if(NOT DEFINED SOURCE_DIR)
+    get_filename_component(SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
+endif()
+foreach(directory IN ITEMS src apps)
+    if(NOT IS_DIRECTORY "${SOURCE_DIR}/${directory}")
+        message(FATAL_ERROR "Coverage source directory not found: ${SOURCE_DIR}/${directory}")
+    endif()
+endforeach()
+
+set(entries
     "geotracker.dir/src/geographic_coordinate.cpp"
     "geotracker_validate.dir/apps/geotracker_validate.cpp"
     "geotracker_record_parser.dir/apps/record_parser.cpp"
     "target_tracker_cli.dir/apps/target_tracker.cpp")
+
+file(GLOB_RECURSE retained_sources LIST_DIRECTORIES FALSE RELATIVE "${SOURCE_DIR}"
+    "${SOURCE_DIR}/src/*.cpp" "${SOURCE_DIR}/src/*.cc" "${SOURCE_DIR}/src/*.cxx"
+    "${SOURCE_DIR}/apps/*.cpp" "${SOURCE_DIR}/apps/*.cc" "${SOURCE_DIR}/apps/*.cxx")
+set(enrolled_sources)
+foreach(entry IN LISTS entries)
+    if(NOT entry MATCHES "^[^/]+[.]dir/((src|apps)/.+)$")
+        message(FATAL_ERROR "Malformed coverage enrollment: ${entry}")
+    endif()
+    set(source "${CMAKE_MATCH_1}")
+    if(source IN_LIST enrolled_sources)
+        message(FATAL_ERROR "Duplicate coverage enrollment: ${source}")
+    endif()
+    if(NOT source IN_LIST retained_sources)
+        message(FATAL_ERROR "Stale coverage enrollment: ${source}")
+    endif()
+    list(APPEND enrolled_sources "${source}")
+endforeach()
+foreach(source IN LISTS retained_sources)
+    if(NOT source IN_LIST enrolled_sources)
+        message(FATAL_ERROR "Missing coverage enrollment: ${source}")
+    endif()
+endforeach()
+
+foreach(entry IN LISTS entries)
     get_filename_component(filename "${entry}" NAME)
     execute_process(
         COMMAND "${GCOV}" -b -c -n "${BUILD_DIR}/CMakeFiles/${entry}.gcno"
