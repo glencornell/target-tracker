@@ -4,7 +4,7 @@
 
 Linux is the initial supported environment. Use CMake 3.28 or later, Make, and GCC 14 (GNU standard library) or Clang 18 with a compatible C++23 standard library. On Ubuntu 24.04 the CI Clang configuration uses libc++ 18 and libc++abi 18 development packages. The compiler probe requires C++23 language mode, `std::expected` and `std::to_underlying`; unsupported compiler/library combinations fail compilation.
 
-The supported build produces the static `geotracker` data-only library (CMake alias `geotracker::geotracker`), the `geotracker-validate` offline command, and a separate non-installed toolchain probe. With testing enabled, a standalone consumer-header compile check, a library-linked contract test and utility integration tests are included. The historical Qt/qmake code has been removed from the active tree; no old numerical or application behavior is claimed validated.
+The supported build produces the static `geotracker` data-only library (CMake alias `geotracker::geotracker`), the `geotracker-validate` and `target-tracker` offline commands, and a separate non-installed toolchain probe. With testing enabled, a standalone consumer-header compile check, a library-linked contract test and utility integration tests are included. The historical Qt/qmake code has been removed from the active tree; no old numerical or application behavior is claimed validated.
 
 ## Commands
 
@@ -43,7 +43,7 @@ ctest --preset coverage
 cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" -P tests/check_coverage.cmake
 ```
 
-CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage job reports separate statistics for the library and validator implementation files. Test harnesses, the toolchain probe, and headers (including standard-library code) are excluded from the metric. The public header is directly tested through compile-time and runtime contracts. Coverage is not correctness certification.
+CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage job reports separate statistics for the library, internal parser, validator and archive inspector implementation files. Test harnesses, the toolchain probe, and headers (including standard-library code) are excluded from the metric. The public header is directly tested through compile-time and runtime contracts. Coverage is not correctness certification.
 
 ## Dependencies
 
@@ -56,6 +56,6 @@ The Actions workflow builds and tests Debug and Release with GCC and Clang; sepa
 
 ## Install and contribute
 
-Use the `release` preset and `cmake --install build/release --prefix /path/to/staging`. Downstream projects use `find_package(geotracker CONFIG REQUIRED)` and link `geotracker::geotracker`; set `CMAKE_PREFIX_PATH` to the staging prefix. The installed command is `geotracker-validate`. Instrumented builds intentionally omit install rules.
+Use the `release` preset and `cmake --install build/release --prefix /path/to/staging`. Downstream projects use `find_package(geotracker CONFIG REQUIRED)` and link `geotracker::geotracker`; set `CMAKE_PREFIX_PATH` to the staging prefix. The installed commands are `geotracker-validate` and `target-tracker`. Instrumented builds intentionally omit install rules.
 
 Keep examples distinct from tests. Before proposing changes, run Debug and Release tests, then the sanitizer and coverage presets using GCC. Add deterministic regression tests for changed contracts and document any new dependency or limitation.

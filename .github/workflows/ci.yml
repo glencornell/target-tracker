@@ -59,6 +59,8 @@ jobs:
           cmake --build "$RUNNER_TEMP/geotracker-consumer" --parallel
           ctest --test-dir "$RUNNER_TEMP/geotracker-consumer" --output-on-failure
           printf '0,0\n' | "$relocated/bin/geotracker-validate"
+          printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
+          "$relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
           cmake -S examples -B "$RUNNER_TEMP/geotracker-example" \
             -DCMAKE_PREFIX_PATH="$relocated"
           cmake --build "$RUNNER_TEMP/geotracker-example" --parallel
@@ -133,7 +135,7 @@ jobs:
         run: ctest --preset debug
       - name: Inspect built artifact dependencies
         run: |
-          for executable in build/debug/geotracker-validate build/debug/geotracker_value_tests build/debug/target_tracker_toolchain_probe; do
+          for executable in build/debug/geotracker-validate build/debug/target-tracker build/debug/geotracker_value_tests build/debug/target_tracker_toolchain_probe; do
             echo "Dependencies: $executable"
             dependencies="$(ldd "$executable")"
             printf '%s\n' "$dependencies"
@@ -156,7 +158,9 @@ jobs:
           cmake --build build/consumer --parallel
           ctest --test-dir build/consumer --output-on-failure
           printf '0,0\n' | "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate"
-          for executable in build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate"; do
+          printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
+          "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
+          for executable in build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate" "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker"; do
             dependencies="$(ldd "$executable")"
             printf '%s\n' "$dependencies"
             if printf '%s\n' "$dependencies" | grep -Ei '(libQt|not found)'; then

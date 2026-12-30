@@ -73,15 +73,32 @@ set_target_properties(geotracker PROPERTIES
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
+# Share the application-only parser without exporting CLI implementation.
+add_library(geotracker_record_parser STATIC apps/record_parser.cpp)
+target_link_libraries(geotracker_record_parser PRIVATE
+    geotracker::geotracker target_tracker_project_options)
+set_target_properties(geotracker_record_parser PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO)
+
 add_executable(geotracker_validate apps/geotracker_validate.cpp)
 target_link_libraries(geotracker_validate PRIVATE
-    geotracker::geotracker target_tracker_project_options)
+    geotracker_record_parser geotracker::geotracker target_tracker_project_options)
 set_target_properties(geotracker_validate PROPERTIES
     OUTPUT_NAME geotracker-validate
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
+add_executable(target_tracker_cli apps/target_tracker.cpp)
+target_link_libraries(target_tracker_cli PRIVATE
+    geotracker_record_parser geotracker::geotracker target_tracker_project_options)
+set_target_properties(target_tracker_cli PROPERTIES
+    OUTPUT_NAME target-tracker
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO)
 
 # Instrumented artifacts are for verification, not installation.
 if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
@@ -93,7 +110,7 @@ if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
 
     install(TARGETS geotracker EXPORT geotrackerTargets
         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
-    install(TARGETS geotracker_validate
+    install(TARGETS geotracker_validate target_tracker_cli
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
     install(DIRECTORY include/geotracker
         DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
@@ -129,6 +146,11 @@ if(BUILD_TESTING)
         -DVALIDATOR=$<TARGET_FILE:geotracker_validate>
         -DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/validator-test-data
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/validate_cli.cmake)
+    add_test(NAME offline_archive_contract COMMAND
+        ${CMAKE_COMMAND}
+        -DARCHIVE_TOOL=$<TARGET_FILE:target_tracker_cli>
+        -DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/archive-test-data
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/archive_cli.cmake)
 endif()
 
-message(STATUS "Building the portable data-only library, offline validator and toolchain probe")
+message(STATUS "Building the portable data-only library, offline validator, archive inspector and toolchain probe")
