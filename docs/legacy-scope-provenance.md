@@ -4,12 +4,14 @@ Baseline: [main at 32d8ba8](https://github.com/glencornell/target-tracker/tree/3
 Work package: [#3](https://github.com/glencornell/target-tracker/issues/3).  
 Purpose: decide what belongs in the Qt-free civilian/offline modernization before designing an API. This is a source inventory and engineering disposition, not a legal clearance or numerical validation.
 
+**Phase C update:** the legacy files described below have been removed from the active `v2` tree. This inventory remains a historical record; see [retired implementation](legacy-retirement.md) for the removal disposition. The pinned baseline preserves the original files and notices.
+
 ## Scope decisions
 
 - Keep the project's passive civilian observation, surveying and offline geospatial analysis intent.
 - No old public API or ABI is a compatibility constraint. Do not port classes merely because they already exist.
 - Keep portable data/value abstractions and local I/O only if their need is established. Leave device integrations, live hardware-facing behavior, network services and actuation out of the supported scope.
-- Current CMake targets are foundation-only; none of the legacy sources are included.
+- Current CMake targets contain only the portable data contract and offline utility; none of the legacy sources are included.
 
 ## Legacy functionality inventory
 
