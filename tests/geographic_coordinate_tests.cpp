@@ -1,5 +1,6 @@
 #include <geotracker/geographic_coordinate.hpp>
 
+#include <cmath>
 #include <iostream>
 #include <limits>
 #include <string_view>
@@ -83,6 +84,30 @@ auto rejection(TestContext& context) -> void
                  CoordinateError::invalid_longitude, "error precedence is longitude second");
 }
 
+// Synthetic checks of the published horizontal data domain (RFC 5870,
+// sections 2 and 3.4.2). No numerical geographic outputs are involved.
+auto reference_domain(TestContext& context) -> void
+{
+    constexpr auto inf = std::numeric_limits<double>::infinity();
+    context.check(GeographicCoordinate::create(-90.0, -180.0).has_value(),
+                  "published lower bounds accepted");
+    context.check(GeographicCoordinate::create(90.0, 180.0).has_value(),
+                  "published upper bounds accepted");
+    expect_error(context, GeographicCoordinate::create(std::nextafter(-90.0, -inf), 0.0),
+                 CoordinateError::invalid_latitude, "immediately below lower latitude rejected");
+    expect_error(context, GeographicCoordinate::create(std::nextafter(90.0, inf), 0.0),
+                 CoordinateError::invalid_latitude, "immediately above upper latitude rejected");
+    expect_error(context, GeographicCoordinate::create(0.0, std::nextafter(-180.0, -inf)),
+                 CoordinateError::invalid_longitude, "immediately below lower longitude rejected");
+    expect_error(context, GeographicCoordinate::create(0.0, std::nextafter(180.0, inf)),
+                 CoordinateError::invalid_longitude, "immediately above upper longitude rejected");
+    const auto sample = GeographicCoordinate::create(0.25, -0.5, 1.0);
+    context.check(sample && sample->latitude_degrees() == 0.25 &&
+                      sample->longitude_degrees() == -0.5 &&
+                      sample->ellipsoidal_height_meters() == 1.0,
+                  "named fields preserve supplied data");
+}
+
 auto value_semantics(TestContext& context) -> void
 {
     const auto first = GeographicCoordinate::create(0.0, 0.0);
@@ -144,6 +169,7 @@ auto main() -> int
     TestContext context;
     construction(context);
     rejection(context);
+    reference_domain(context);
     value_semantics(context);
     lifetime(context);
     return context.result();
