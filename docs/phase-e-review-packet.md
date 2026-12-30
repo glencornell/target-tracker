@@ -22,6 +22,10 @@ This packet is a request for review, not a numerical specification, certificatio
 | Dependency review | Review suitability for this particular civilian use case, independent correctness evidence, footprint, maintainability, licensing and reproducibility. No dependency is yet selected. |
 | Final evidence | Review the delivered functionality, documentation, actual independent comparisons, unresolved limitations and any discrepancies. Record acceptance or rejection in writing. |
 
+## AI software peer-review record (2026-12-30)
+
+A delegated AI peer reviewer, separate from the implementation agent, examined the non-numerical archive inspector, shared parser, tests, packaging, assurance packet and release issue. Review disposition: functionally coherent for ordinary completed, unchanged local files. Findings: bound record storage and test duration; clarify the file and floating-point conversion guarantees; expand archive regressions and verify source preservation; keep the coverage threshold approval separate. Engineering fixes are addressed in the follow-up PR. This review is not a professional geospatial assessment, numerical reference evidence or numerical approval.
+
 ## Reviewer record
 
 The maintainer should provide the identity and relevant qualifications of an independently qualified geospatial reviewer and their written assessment. Do not commit unnecessary personal data or private survey/location records. The assessment should state the review date, agreed scope, reference material and rights, requirements and acceptance criteria, findings, unresolved concerns and a clear approval decision.

@@ -19,7 +19,20 @@ auto validate(std::istream& input, std::ostream& output, std::ostream& errors) -
 {
     std::string line;
     std::size_t count{0};
-    while (std::getline(input, line)) {
+    for (;;) {
+        const auto status = geotracker::offline::read_record(input, line);
+        if (status == geotracker::offline::ReadStatus::end) {
+            break;
+        }
+        if (status == geotracker::offline::ReadStatus::input_error) {
+            errors << "error: input read failed\n";
+            return 1;
+        }
+        if (status == geotracker::offline::ReadStatus::too_long) {
+            errors << "error: line " << count + 1 << ": record exceeds "
+                   << geotracker::offline::max_record_bytes << " bytes\n";
+            return 1;
+        }
         const auto record = parse_record(line);
         if (!record) {
             errors << "error: line " << count + 1 << ": " << record.error() << '\n';
@@ -28,10 +41,6 @@ auto validate(std::istream& input, std::ostream& output, std::ostream& errors) -
         ++count;
     }
 
-    if (input.bad() || !input.eof()) {
-        errors << "error: input read failed\n";
-        return 1;
-    }
     if (count == 0) {
         errors << "error: no records\n";
         return 1;

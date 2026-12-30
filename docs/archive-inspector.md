@@ -17,7 +17,7 @@ Height present: 1
 Height absent: 1
 ```
 
-The tool counts all lines, checks each record using the common parser, and reports total records, valid/invalid records, and height availability among valid records only. No coordinates or trajectories are printed, and the file is not modified. For a mixed archive, it reports aggregate counts and the first invalid record's line number and reason without echoing its contents.
+A record has a maximum of 4096 input bytes excluding LF (a terminal CR counts). An oversized record or read error aborts inspection without an aggregate summary. On completed input, the tool counts all lines, checks each record using the common parser, and reports total records, valid/invalid records, and height availability among valid records only. No coordinates or trajectories are printed, and the file is not modified. For a mixed archive, it reports aggregate counts and the first invalid record's line number and reason without echoing its contents.
 
 | Exit | Meaning |
 |---|---|
@@ -25,6 +25,6 @@ The tool counts all lines, checks each record using the common parser, and repor
 | 1 | A record is invalid, file unavailable/unreadable/empty, read or output error. |
 | 2 | Invalid command syntax. |
 
-One explicit regular file is required. Standard input, multiple files and live reporting are not supported. The caller is responsible for source authorization, reference convention, provenance and measurement quality. Valid records are not necessarily accurate measurements.
+One explicit, completed local regular file that remains unchanged during processing is required. The pre-open pathname check does not guarantee file stability or completion. Standard input, multiple files and live reporting are not supported. The caller is responsible for source authorization, reference convention, provenance and measurement quality. The shared parser validates represented finite C++ `double` values rather than exact decimal numbers; conversion may round. Valid records are not necessarily accurate measurements.
 
 The numerical calculator is separately blocked on [independent review](phase-e-review-packet.md). This CLI satisfies only the initial non-numerical archive inspection portion of [#17](https://github.com/glencornell/target-tracker/issues/17).

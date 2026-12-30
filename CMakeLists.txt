@@ -141,6 +141,14 @@ if(BUILD_TESTING)
         CXX_STANDARD_REQUIRED YES
         CXX_EXTENSIONS NO)
     add_test(NAME geographic_coordinate_contract COMMAND geotracker_value_tests)
+    add_executable(geotracker_record_reader_tests tests/record_reader_tests.cpp)
+    target_link_libraries(geotracker_record_reader_tests PRIVATE
+        geotracker_record_parser geotracker::geotracker target_tracker_project_options)
+    set_target_properties(geotracker_record_reader_tests PROPERTIES
+        CXX_STANDARD 23
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO)
+    add_test(NAME bounded_record_reader_contract COMMAND geotracker_record_reader_tests)
     add_test(NAME offline_validator_contract COMMAND
         ${CMAKE_COMMAND}
         -DVALIDATOR=$<TARGET_FILE:geotracker_validate>
@@ -151,6 +159,7 @@ if(BUILD_TESTING)
         -DARCHIVE_TOOL=$<TARGET_FILE:target_tracker_cli>
         -DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/archive-test-data
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/archive_cli.cmake)
+    set_tests_properties(offline_validator_contract offline_archive_contract PROPERTIES TIMEOUT 60)
 endif()
 
 message(STATUS "Building the portable data-only library, offline validator, archive inspector and toolchain probe")
