@@ -1,6 +1,7 @@
 #include "record_parser.hpp"
 
 #include <cmath>
+#include <istream>
 #include <locale>
 #include <optional>
 #include <sstream>
@@ -52,6 +53,27 @@ namespace {
 }
 
 } // namespace
+
+auto read_record(std::istream& input, std::string& record) -> ReadStatus
+{
+    record.clear();
+    for (;;) {
+        const auto next = input.get();
+        if (next == std::char_traits<char>::eof()) {
+            if (input.bad() || !input.eof()) {
+                return ReadStatus::input_error;
+            }
+            return record.empty() ? ReadStatus::end : ReadStatus::record;
+        }
+        if (next == '\n') {
+            return ReadStatus::record;
+        }
+        if (record.size() == max_record_bytes) {
+            return ReadStatus::too_long;
+        }
+        record.push_back(static_cast<char>(next));
+    }
+}
 
 [[nodiscard]] auto parse_record(std::string_view record)
     -> std::expected<GeographicCoordinate, std::string_view>

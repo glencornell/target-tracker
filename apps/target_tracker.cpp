@@ -26,8 +26,21 @@ auto inspect(std::istream& input, std::ostream& output, std::ostream& errors) ->
     ArchiveSummary summary;
     std::string line;
     std::size_t first_invalid{};
-    std::string_view first_error;
-    while (std::getline(input, line)) {
+    std::string first_error;
+    for (;;) {
+        const auto status = geotracker::offline::read_record(input, line);
+        if (status == geotracker::offline::ReadStatus::end) {
+            break;
+        }
+        if (status == geotracker::offline::ReadStatus::input_error) {
+            errors << "error: input read failed\n";
+            return 1;
+        }
+        if (status == geotracker::offline::ReadStatus::too_long) {
+            errors << "error: line " << summary.records + 1 << ": record exceeds "
+                   << geotracker::offline::max_record_bytes << " bytes\n";
+            return 1;
+        }
         ++summary.records;
         const auto record = geotracker::offline::parse_record(line);
         if (!record) {
@@ -43,10 +56,6 @@ auto inspect(std::istream& input, std::ostream& output, std::ostream& errors) ->
         }
     }
 
-    if (input.bad() || !input.eof()) {
-        errors << "error: input read failed\n";
-        return 1;
-    }
     if (summary.records == 0) {
         errors << "error: no records\n";
         return 1;

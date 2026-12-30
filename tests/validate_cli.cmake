@@ -114,3 +114,10 @@ if(EXISTS "/dev/full")
         endif()
     endforeach()
 endif()
+
+# Byte budget: limit excludes LF and includes an optional CR.
+string(REPEAT " " 4093 pad)
+file(WRITE "${TEST_WORK_DIR}/maximum-record.txt" "0,0${pad}\n")
+file(WRITE "${TEST_WORK_DIR}/oversize-record.txt" "0,0\n0,0${pad} ")
+check_case(maximum_record "${TEST_WORK_DIR}/maximum-record.txt" 0 "Validated 1 record(s).\n" "")
+check_case(oversize_record "${TEST_WORK_DIR}/oversize-record.txt" 1 "" "error: line 2: record exceeds 4096 bytes\n")
