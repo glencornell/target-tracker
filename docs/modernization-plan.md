@@ -2,8 +2,8 @@
 
 **Target branch:** `v2`  
 **Review baseline:** [`32d8ba8`](https://github.com/glencornell/target-tracker/commit/32d8ba82db9d7ed6db828717fa2484d3424f1d47) (main)  
-**Status:** Phases A–C and Phase D technical work complete for the data-only foundation. Phase E restores the missing civilian offline functionality; release #11 remains open and blocked.  
-**Scope:** Passive civilian observation, surveying and offline geospatial software.
+**Status:** Phases A–C and Phase D technical work complete for the data-only foundation. Phase E restores the missing civilian offline functionality; Phase F adds passive civilian GPS reporting at the cadence of received reports. Release #11 remains open and blocked.  
+**Scope:** Passive civilian observation, surveying, offline geospatial software, and authorized individual GPS position reporting.
 
 ## 1. Objective and constraints
 
@@ -13,7 +13,7 @@ Build a dependable, maintainable, Qt-free C++ library and only those utilities j
 - **No Qt dependency whatsoever:** no Qt public types, runtime libraries, build tooling, test framework, or Qt-specific generated/build artifacts in supported deliverables.
 - **No backward API/ABI compatibility obligation.** Simplify or remove legacy abstractions rather than reproducing them mechanically.
 - **Minimal dependencies.** Prefer the C++ standard library; third-party libraries are acceptable only when justified. Prefer a pinned, vendored `cmake/CPM.cmake` for approved dependencies; direct vendoring is acceptable if justified and reviewed. No implicit network bootstrap or floating versions.
-- **Separation of concerns.** Keep portable data/value contracts independent of I/O and examples. Retain only needed civilian/offline functionality; platform-specific live integrations or device control are outside this plan.
+- **Separation of concerns.** Keep portable data/value contracts independent of I/O and examples. Retain only needed civilian/offline numerical functionality. Phase F separately addresses passive civilian GPS reporting; live relative-angle computation, automated following, prediction and device control are outside this plan.
 - **Evidence over assumptions.** Do not promote legacy numerical outputs, a passing build, or a high coverage percentage to claims of physical accuracy or suitability.
 
 No changes to `main` are planned. No implementation, release, or merge is authorized by this document alone.
@@ -33,7 +33,7 @@ The new API will be designed from the requirements rather than the existing Qt i
 | Boundary | Responsibility |
 |---|---|
 | Portable library | Documented data/value contracts and independently reviewed offline civilian geospatial functionality within the approved fixed-site survey/observation scope. |
-| Application/utility layer | Input handling, output formatting and exit status. No framework dependency leaks into the library. |
+| Application/utility layer | Offline input/output, diagnostics and exit status. The passive GPS reporting utility is separate from offline numerical functionality; no framework dependency leaks into the library. |
 | Tests | Deterministic unit and consumer-level checks against the actual library artifact; fixtures distinct from examples. |
 | Examples | Small, documented, opt-in demonstrations, not production dependencies or disguised tests. |
 | Build and packaging | Target-based CMake, install/export support, explicit supported toolchains and reproducible dependency intake. |
@@ -67,7 +67,10 @@ The following is a dependency graph, not merely a list of suggestions. Resolve i
 | A1 | [#9](https://github.com/glencornell/target-tracker/issues/9) | Redesign offline utilities and input/error handling | #7 |
 | T1 | [#10](https://github.com/glencornell/target-tracker/issues/10) | Expand regression coverage and close the engineering review findings | #2, #5, #6, #7, #8, #9 |
 | F1 | [#17](https://github.com/glencornell/target-tracker/issues/17) | Restore missing civilian offline look-angle functionality and both named CLI workflows; independent numerical assurance | #4, #5, #7, #8, #9, #10 |
-| R1 | [#11](https://github.com/glencornell/target-tracker/issues/11) | Package the library, publish concise documentation and review release readiness | #10, #17 |
+| P1 | [#19](https://github.com/glencornell/target-tracker/issues/19) | Define passive GPS reporting cadence, data-quality and privacy requirements | #17 |
+| P2 | [#20](https://github.com/glencornell/target-tracker/issues/20) | Civilian GPS report inspection and recording | #17, #19 |
+| P3 | [#21](https://github.com/glencornell/target-tracker/issues/21) | Independent verification of reporting, cadence and release checks | #17, #19, #20 |
+| R1 | [#11](https://github.com/glencornell/target-tracker/issues/11) | Package the library, publish concise documentation and review release readiness | #10, #17, #19, #20, #21 |
 
 ### Phase A — Build and scope
 
@@ -91,7 +94,7 @@ Complete #7 and demonstrate a clean Qt-free build, including public headers and 
 
 Complete #10 to consolidate coverage, diagnostics, tests and review-finding dispositions. The technical packaging portion of #11 is implemented: install/export, clean downstream consumer verification and concise docs. #11 remains open; package mechanics do not establish that the product's intended functionality is present.
 
-**Exit gate:** technical verification and package mechanics pass; no release decision until Phase E is complete and the maintainer approves the release gates.
+**Exit gate:** technical verification and package mechanics pass; no release decision until Phases E and F are complete and the maintainer approves the release gates.
 
 ### Phase E — Restore civilian offline functionality
 
@@ -105,7 +108,21 @@ Sequence:
 4. Independently validate against traceable reference evidence not derived from the chosen implementation or the old code. Agree tolerances in advance; document applicable domain, uncertainty and any discrepancies, and require independent qualified review of the evidence. Do not equate passing CI with numerical assurance.
 5. Re-run full build/test/coverage/sanitizer/install/consumer verification, document the delivered APIs and CLI examples, and update the release checklist.
 
-**Exit gate:** all acceptance criteria in #17 are met, including recorded independent numerical review, otherwise leave #17 and #11 open. No release or merge into `main` until #11 is also approved.
+**Exit gate:** all acceptance criteria in #17 are met, including recorded independent numerical review, otherwise leave #17 and #11 open. No release or merge into `main` until Phase F and #11 are also approved.
+
+### Phase F — Passive civilian GPS reporting
+
+Maintainer clarification: real-time in this phase refers to the cadence at which civilian GPS position reports are received from authorized local and remote sources, rather than a fixed-frequency calculation. The objective is passive inspection and recording of individual source reports, with honest indication of availability, declared quality, uncertainty and measured reporting cadence. No live relative-angle calculations, synchronization for aiming, prediction, automatic following or hardware-control outputs are included. Keep the Phase E offline calculations and this reporting workflow separate.
+
+Sequence:
+
+1. [#19](https://github.com/glencornell/target-tracker/issues/19): define approved source/data contracts, user-facing cadence requirements, quality and uncertainty metadata, failure/status behavior, consent and retention/privacy expectations, and independent verification criteria. Do not invent source-specific rates, timing guarantees or numerical accuracy targets before requirements and evidence are available.
+2. [#20](https://github.com/glencornell/target-tracker/issues/20): deliver a distinct, non-controlling civilian GPS reporting utility. Show or record each authorized source's supplied reports independently and clearly surface unavailable or invalid data. Establish source and dependency choices through the documented review process; preserve C++23, Qt independence and minimal dependencies.
+3. [#21](https://github.com/glencornell/target-tracker/issues/21): measure and independently review the reporting and cadence behavior against approved requirements, including data fidelity, limitations, interruptions, failure handling and privacy. Repeat the complete CI/package/consumer checks and record results before acceptance.
+
+**Exit gate:** #19, #20, #21 closed with documented independent reporting evidence, privacy and scope review, and no unsupported accuracy/timing claims. Phase E numerical assurance and Phase F reporting assurance are distinct; neither is evidence of live directional calculation or control readiness. Keep #11 open until both phases and maintainer release requirements are satisfied.
+
+**Deferred research (not Phase F or release requirements):** the maintainer identified dead reckoning of observer/target positions and sensor fusion, including Bayesian methods and Kalman filtering, as possible future enhancements. These are recorded as ideas only; no implementation, algorithm selection, tracking or prediction task is authorized by this phase. Any future proposal requires a separate civilian scope, privacy/safety and independent assurance review.
 
 ## 6. Verification and definition of done
 
@@ -116,16 +133,17 @@ Sequence:
 | Diagnostics | Warning policy enforced on project-owned code; supported ASan/UBSan checks run, with failures treated as failures. |
 | Coverage | Measure baseline and report project-owned retained code, excluding vendored sources with rationale. Proposed initial target: **80% eligible line coverage**, subject to maintainer acceptance after measuring baseline. Critical public contracts require direct tests irrespective of the aggregate metric. |
 | Correctness | Documented invariants and error behavior; independent qualified geospatial review, traceable independent fixtures, prior agreed acceptance tolerances and explicit limitations for approved civilian/offline numerical functionality; no unresolved correctness blockers. |
+| Passive reporting | Independently reviewed source-report fidelity, observed reporting cadence, documented quality/uncertainty/status behavior, authorization/privacy and known limitations; no real-time directional output or control guarantee. |
 | Qt independence | Successful build/test/install/consumer check in an environment with no Qt installed; review direct/transitive link and runtime dependencies. |
 | Packaging | Clean CMake install/export and downstream consumer smoke test. No legacy API commitment. |
 | Maintainability | Concise README/quick start, architecture and contributor guidance, API docs and examples; source/data provenance and dependency decisions recorded. |
-| Release | #17 closed with independent numerical assurance; #11 release gates met; remaining limitations documented; explicit maintainer approval prior to default-branch merge or publication. |
+| Release | #17 closed with independent numerical assurance; #19–#21 closed with independent passive reporting verification; #11 release gates met; remaining limitations documented; explicit maintainer approval prior to default-branch merge or publication. |
 
 ## 7. Decisions and open questions
 
-Confirmed: no Qt, no backward compatibility, minimal dependencies, CPM.cmake preferred for approved third-party packages (reviewed direct vendoring permitted), development on `v2`. Offline look-angle functionality and the two named CLI applications are now explicitly tracked in #17.
+Confirmed: no Qt, no backward compatibility, minimal dependencies, CPM.cmake preferred for approved third-party packages (reviewed direct vendoring permitted), development on `v2`. Offline look-angle functionality and the two named CLI applications are tracked in #17. Passive civilian GPS reporting at incoming-report cadence is tracked in #19–#21. Dead reckoning and sensor fusion are deferred, not release scope.
 
-Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; proposed 80% line coverage threshold. Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, reviewer identity and independent numerical acceptance criteria remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
+Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; proposed 80% line coverage threshold. Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, reviewer identity, independent numerical acceptance criteria, approved GPS report sources, reporting requirements and privacy arrangements remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
 
 ## 8. Working agreement
 

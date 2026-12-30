@@ -8,6 +8,8 @@ The portable C++23 library is a data-only foundation for passive civilian/offlin
 
 The first public value is `geotracker::GeographicCoordinate`: a validated WGS 84 geographic record supplied by the caller. No coordinate transformation, numerical geospatial algorithm, target tracking, device integration or control functionality is implemented. Input range validation does not establish measurement accuracy, reference-frame provenance or physical suitability. Data-contract assurance is recorded in #8; future civilian offline numerical functionality and the two CLI workflows are tracked in [#17](https://github.com/glencornell/target-tracker/issues/17) with a separate independent review gate.
 
+Phase F [#19](https://github.com/glencornell/target-tracker/issues/19)–[#21](https://github.com/glencornell/target-tracker/issues/21) plans a separate passive civilian GPS reporting utility, independent of Phase E's offline numerical functionality. Its reporting and data-quality contracts must be reviewed before implementation; no live relative-angle output, extrapolation, fusion or control is included.
+
 ## Public value contract
 
 | Aspect | Contract |
