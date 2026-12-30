@@ -2,7 +2,7 @@
 
 Current delivered scope: Qt-free C++23 data-only library and local offline record validator. This is an intermediate foundation, not a functional replacement. No legacy API or binary compatibility is promised.
 
-**Release blocker:** [#17](https://github.com/glencornell/target-tracker/issues/17) must be completed before #11 can close. The fixed-site civilian offline look-angle functionality and both named offline CLI workflows (`look-angle-calculator`, `target-tracker`) are missing. Independent qualified numerical review is mandatory; no release is authorized on the current data-only evidence.
+**Release blockers:** [#17](https://github.com/glencornell/target-tracker/issues/17) must be completed before #11 can close. The fixed-site civilian offline look-angle functionality and both named offline CLI workflows (`look-angle-calculator`, `target-tracker`) are missing. Independent qualified numerical review is mandatory. Phase F [#19](https://github.com/glencornell/target-tracker/issues/19), [#20](https://github.com/glencornell/target-tracker/issues/20) and [#21](https://github.com/glencornell/target-tracker/issues/21) additionally require the separately reviewed passive civilian GPS reporting workflow and verification. No release is authorized on the current data-only evidence.
 
 ## Technical gates
 
@@ -12,6 +12,8 @@ Current delivered scope: Qt-free C++23 data-only library and local offline recor
 - Dependency inventory: C++ standard library, compiler/runtime and OS tools; no project third-party libraries or network configuration dependencies. No vendored CPM.cmake is necessary.
 - Complete #17: approved offline civilian use case, independently reviewed numerical functionality, both named CLI applications within the documented scope, dependency decision and provenance, regression tests and full install/consumer evidence. The current data-only assurance does not meet this gate.
 - Dependency intake for Phase E: prefer pinned vendored CPM.cmake, or reviewed direct vendoring; verify licenses, provenance, transitive dependencies and offline builds. Repeat Qt-free checks for the expanded delivery.
+
+- Complete Phase F #19, #20, #21: approve the civilian GPS reporting scope, source and privacy requirements, deliver individual-source reporting/recording, and document independently reviewed data fidelity, reporting cadence and limitations. No live relative-angle capability, position estimation/fusion or control readiness is claimed.
 
 ## Maintainer gates
 
