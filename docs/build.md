@@ -1,0 +1,54 @@
+# Build and verification
+
+## Supported foundation
+
+Linux is the initial supported environment. Use CMake 3.28 or later, Make, and GCC 14 (GNU standard library) or Clang 18 with a compatible C++23 standard library. On Ubuntu 24.04 the CI Clang configuration uses libc++ 18 and libc++abi 18 development packages. The compiler probe requires C++23 language mode, `std::expected` and `std::to_underlying`; unsupported compiler/library combinations fail compilation.
+
+This phase builds **only** `target_tracker_toolchain_probe`, a non-installed executable used to check the language/library contract. No production library or utility has been migrated. The retained historical Qt/qmake code is excluded from the target graph, not silently built or claimed to be correct.
+
+## Commands
+
+From the repository root:
+
+```sh
+CXX=g++-14 cmake --preset debug
+cmake --build --preset debug --parallel
+ctest --preset debug
+```
+
+Use the `release` preset for Release builds. Presets place output in separate `build/<preset>` directories. When changing toolchains, use a clean build directory (for example, configure with `--fresh`) rather than reusing the previous compiler cache.
+
+For the initial Clang baseline, install Clang 18, libc++ 18 and libc++abi 18 development packages, then use a fresh configuration:
+
+```sh
+CXX=clang++-18 CXXFLAGS=-stdlib=libc++ cmake --fresh --preset debug
+cmake --build --preset debug --parallel
+ctest --preset debug
+```
+
+The documented presets enable tests and treat project-owned warnings as errors. Custom configurations may disable the latter with `-DTARGET_TRACKER_WARNINGS_AS_ERRORS=OFF`. `-DBUILD_TESTING=OFF` disables CTest registration, not compilation of the toolchain probe.
+
+## Diagnostics
+
+Use GCC 14 and separate directories for instrumentation:
+
+```sh
+CXX=g++-14 cmake --preset sanitizers
+cmake --build --preset sanitizers --parallel
+ctest --preset sanitizers
+
+CXX=g++-14 cmake --preset coverage
+cmake --build --preset coverage --parallel
+ctest --preset coverage
+gcov-14 -b -c build/coverage/CMakeFiles/target_tracker_toolchain_probe.dir/cmake/toolchain_probe.cpp.gcno
+```
+
+CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage report concerns **only the foundation probe**. It is not a measure of migrated production code; future tests must link the actual library artifact. Do not apply a production coverage gate until production code exists and eligible coverage is measured.
+
+## Dependencies
+
+The foundation has no third-party library dependencies, requires no dependency downloads at configure time, and does not need Qt. If a future issue justifies a third-party library, vendor a pinned CPM.cmake release into `cmake/`, retain its license and provenance, pin the approved library version, and document cache/offline build requirements. Do not add CPM or another dependency merely to demonstrate a package manager.
+
+## CI
+
+The Actions workflow builds and tests Debug and Release with GCC and Clang; separate GCC jobs exercise sanitizers and coverage. Ubuntu 24.04, CMake 3.28+ and the specified compiler/library baseline are checked through the actual job commands. The foundation probe is not evidence of legacy functionality or independent numerical validity.
