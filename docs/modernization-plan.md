@@ -2,7 +2,7 @@
 
 **Target branch:** `v2`  
 **Review baseline:** [`32d8ba8`](https://github.com/glencornell/target-tracker/commit/32d8ba82db9d7ed6db828717fa2484d3424f1d47) (main)  
-**Status:** Phases A–C and Phase D technical work complete for the data-only foundation. Phase E restores the missing civilian offline functionality; Phase F adds passive civilian GPS reporting at the cadence of received reports. Release #11 remains open and blocked.  
+**Status:** Phases A–C and Phase D technical work complete for the data-only foundation. Phase E is in progress: an initial non-numerical archive inspector and [independent review packet](phase-e-review-packet.md) are available; the numerical implementation remains blocked pending review. Phase F adds passive civilian GPS reporting at the cadence of received reports. Release #11 remains open and blocked.  
 **Scope:** Passive civilian observation, surveying, offline geospatial software, and authorized individual GPS position reporting.
 
 ## 1. Objective and constraints
@@ -22,7 +22,7 @@ No changes to `main` are planned. No implementation, release, or merge is author
 
 The source review found undefined object-lifetime behavior in a manually managed union; potentially indeterminate value-type members; inconsistent equality behavior; ambiguous ownership and error contracts; weak input and shutdown handling; incomplete numerical assurance; and a legacy Qt/qmake build.
 
-The historical baseline test suite has two test methods in one source file, recompiles library sources instead of linking the library artifact, and has no checked-in CI workflow. No functioning Qt build/test was available during the review. The historical numerical behavior was not independently validated. As of Phase D, the supported library contains no numerical geographic calculations and neither original CLI is available. The project must address that functional gap before release.
+The historical baseline test suite has two test methods in one source file, recompiles library sources instead of linking the library artifact, and has no checked-in CI workflow. No functioning Qt build/test was available during the review. The historical numerical behavior was not independently validated. As of Phase D, the supported library contains no numerical geographic calculations and neither original CLI is available. The project must address that functional gap before release. During Phase E the new archive inspector addresses only the non-numerical archive workflow.
 
 Track each review finding as **fixed**, **retired**, **deferred with rationale**, or **open**. Retiring an unnecessary abstraction is preferable to porting it solely to preserve historical API shape. The old branch is the historical baseline, not the correctness oracle.
 
@@ -99,6 +99,8 @@ Complete #10 to consolidate coverage, diagnostics, tests and review-finding disp
 ### Phase E — Restore civilian offline functionality
 
 [#17](https://github.com/glencornell/target-tracker/issues/17) is a new release-blocking work package prompted by the missing capability in the Phase D foundation. Retain the existing validated geographic record and local record validator. Restore approved look-angle functionality for offline fixed-site civilian survey/observation use, with explicit units, data/reference conventions, validity and limitations. Provide the `look-angle-calculator` CLI for that fixed-site workflow and the `target-tracker` CLI for offline inspection/reporting of archived civilian observation/survey records. Define both CLI contracts anew, with explicit errors and documented examples. Live tracking, moving-target prediction, hardware integration and control are excluded.
+
+The [Phase E review packet](phase-e-review-packet.md) records the pending independent assurance gates. The [archive inspector](archive-inspector.md) implements the initial non-numerical data-quality portion only.
 
 Sequence:
 

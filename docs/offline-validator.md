@@ -20,4 +20,4 @@ The simple text format has exactly two or three comma-separated decimal fields p
 
 A successful validation reports only the number of records. On failure the utility stops and prints a diagnostic (including line number when applicable) to stderr; it does not print a success summary or echo record contents. A final line without a newline is accepted. This is not a general-purpose CSV parser.
 
-The old look-angle calculator, target tracker, sample logs and framework adapters were removed; this utility is not a feature-compatible replacement. Its fixtures are new, synthetic inputs created in the integration test.
+The old look-angle calculator, tracker, sample logs and framework adapters were removed; this utility is not a feature-compatible replacement. The new [archive inspector](archive-inspector.md) shares its internal parser and provides aggregate data-quality reporting. Its fixtures are new, synthetic inputs created in the integration test.

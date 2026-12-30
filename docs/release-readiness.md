@@ -1,8 +1,8 @@
 # Release readiness
 
-Current delivered scope: Qt-free C++23 data-only library and local offline record validator. This is an intermediate foundation, not a functional replacement. No legacy API or binary compatibility is promised.
+Current delivered scope: Qt-free C++23 data-only library and local offline record validator plus archive inspector. This is an intermediate foundation, not a functional replacement. No legacy API or binary compatibility is promised.
 
-**Release blockers:** [#17](https://github.com/glencornell/target-tracker/issues/17) must be completed before #11 can close. The fixed-site civilian offline look-angle functionality and both named offline CLI workflows (`look-angle-calculator`, `target-tracker`) are missing. Independent qualified numerical review is mandatory. Phase F [#19](https://github.com/glencornell/target-tracker/issues/19), [#20](https://github.com/glencornell/target-tracker/issues/20) and [#21](https://github.com/glencornell/target-tracker/issues/21) additionally require the separately reviewed passive civilian GPS reporting workflow and verification. No release is authorized on the current data-only evidence.
+**Release blockers:** [#17](https://github.com/glencornell/target-tracker/issues/17) must be completed before #11 can close. The initial `target-tracker` archive inspector is delivered as a non-numerical data-quality report only. Fixed-site civilian offline look-angle functionality and `look-angle-calculator` remain missing; see the [review packet](phase-e-review-packet.md). Independent qualified numerical review is mandatory. Phase F [#19](https://github.com/glencornell/target-tracker/issues/19), [#20](https://github.com/glencornell/target-tracker/issues/20) and [#21](https://github.com/glencornell/target-tracker/issues/21) additionally require the separately reviewed passive civilian GPS reporting workflow and verification. No release is authorized on the current data-only evidence.
 
 ## Technical gates
 

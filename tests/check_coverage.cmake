@@ -12,7 +12,9 @@ endif()
 
 foreach(entry IN ITEMS
     "geotracker.dir/src/geographic_coordinate.cpp"
-    "geotracker_validate.dir/apps/geotracker_validate.cpp")
+    "geotracker_validate.dir/apps/geotracker_validate.cpp"
+    "geotracker_record_parser.dir/apps/record_parser.cpp"
+    "target_tracker_cli.dir/apps/target_tracker.cpp")
     get_filename_component(filename "${entry}" NAME)
     execute_process(
         COMMAND "${GCOV}" -b -c -n "${BUILD_DIR}/CMakeFiles/${entry}.gcno"
