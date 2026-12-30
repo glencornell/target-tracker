@@ -10,7 +10,7 @@ Current delivered scope: Qt-free C++23 data-only library and local offline recor
 - Build an ordinary Release installation with tests disabled; install the static library, public header, executable and CMake config/export. Relocate the prefix and build/run a separate consumer. Instrumented configurations do not install instrumented artifacts.
 - Verify documentation, example, [review dispositions](review-dispositions.md), [data assurance](data-assurance.md) and [historical attribution](legacy-retirement.md).
 - Dependency inventory: C++ standard library, compiler/runtime and OS tools; no project third-party libraries or network configuration dependencies. No vendored CPM.cmake is necessary.
-- Resolve [#25](https://github.com/glencornell/target-tracker/issues/25): approve and document a per-file retained implementation coverage policy; verify enforcement and its negative test, or explicitly approve reporting only. Current CI reports coverage without a nonzero floor.
+- Resolve [#25](https://github.com/glencornell/target-tracker/issues/25): maintainer-approved 80% minimum line coverage per retained implementation file; verify CI enforcement and its negative test.
 - Complete #17: approved offline civilian use case, independently reviewed numerical functionality, both named CLI applications within the documented scope, dependency decision and provenance, regression tests and full install/consumer evidence. The current data-only assurance does not meet this gate.
 - Dependency intake for Phase E: prefer pinned vendored CPM.cmake, or reviewed direct vendoring; verify licenses, provenance, transitive dependencies and offline builds. Repeat Qt-free checks for the expanded delivery.
 

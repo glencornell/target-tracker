@@ -121,9 +121,9 @@ The delegated software review is recorded in the [Phase E review packet](phase-e
 | Unclear input file lifecycle contract | Fixed in PR #24; completed, unchanged regular files explicitly required. |
 | Missing archive regressions | Fixed in PR #24; tests cover output/no sensitive record echo and source preservation as well as failure paths. |
 | Floating-point conversion guarantees | Fixed in PR #24; distinguish decimal conversion/rounding from physical measurement or numerical accuracy. |
-| Coverage threshold not enforced | [#25](https://github.com/glencornell/target-tracker/issues/25); verify threshold behavior and obtain maintainer decision. Current CI is reporting-only. |
+| Coverage threshold not enforced | [#25](https://github.com/glencornell/target-tracker/issues/25); maintainer approved 80% per retained implementation file on 2026-12-30; CI enforces the threshold and verifies its failure path. |
 
-PR #24 and its [post-merge CI](https://github.com/glencornell/target-tracker/actions/runs/52830844412) passed all seven jobs. The five CTest tests include 31 validator and 20 archive CLI cases. This engineering evidence does not satisfy the independent qualified numerical assurance in #17. Four findings are resolved; the coverage policy remains explicitly tracked, and the numerical work package remains blocked.
+PR #24 and its [post-merge CI](https://github.com/glencornell/target-tracker/actions/runs/52830844412) passed all seven jobs. The five CTest tests include 31 validator and 20 archive CLI cases. This engineering evidence does not satisfy the independent qualified numerical assurance in #17. The four archive findings and the coverage-policy finding are tracking separately from the blocked numerical work package.
 
 **Exit gate:** all acceptance criteria in #17 are met, including recorded independent numerical review, otherwise leave #17 and #11 open. No release or merge into `main` until Phase F and #11 are also approved.
 
@@ -148,7 +148,7 @@ Sequence:
 | Build | Clean, out-of-source CMake builds; Debug and Release; explicit C++23 compiler/standard-library baseline; supported GCC/Clang CI. |
 | Tests | CTest exercises the actual library artifact and retained utilities; deterministic test fixtures; failure output and nonzero status on failure. |
 | Diagnostics | Warning policy enforced on project-owned code; supported ASan/UBSan checks run, with failures treated as failures. |
-| Coverage | Measure baseline and report project-owned retained code, excluding vendored sources with rationale. Proposed initial target: **80% line coverage per retained implementation file**, subject to maintainer acceptance in #25. Until decided, CI reports percentages without imposing a nonzero threshold; test the threshold mechanism independently. Critical public contracts require direct tests irrespective of the aggregate metric. |
+| Coverage | Measure baseline and report project-owned retained code, excluding vendored sources with rationale. Maintainer-approved 80% minimum line coverage for each retained implementation file (#25); fail CI for any file below the floor and test negative enforcement independently. Critical public contracts require direct tests irrespective of the aggregate metric. |
 | Correctness | Documented invariants and error behavior; independent qualified geospatial review, traceable independent fixtures, prior agreed acceptance tolerances and explicit limitations for approved civilian/offline numerical functionality; no unresolved correctness blockers. |
 | Passive reporting | Independently reviewed source-report fidelity, observed reporting cadence, documented quality/uncertainty/status behavior, authorization/privacy and known limitations; no real-time directional output or control guarantee. |
 | Qt independence | Successful build/test/install/consumer check in an environment with no Qt installed; review direct/transitive link and runtime dependencies. |
@@ -160,7 +160,7 @@ Sequence:
 
 Confirmed: no Qt, no backward compatibility, minimal dependencies, CPM.cmake preferred for approved third-party packages (reviewed direct vendoring permitted), development on `v2`. Offline look-angle functionality and the two named CLI applications are tracked in #17. Passive civilian GPS reporting at incoming-report cadence is tracked in #19–#21. Dead reckoning and sensor fusion are deferred, not release scope.
 
-Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; proposed 80% per-retained-implementation-file line coverage threshold (#25). Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, reviewer identity, independent numerical acceptance criteria, approved GPS report sources, reporting requirements and privacy arrangements remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
+Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; 80% per-retained-implementation-file line coverage threshold approved by the maintainer (#25). Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, reviewer identity, independent numerical acceptance criteria, approved GPS report sources, reporting requirements and privacy arrangements remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
 
 ## 8. Working agreement
 
