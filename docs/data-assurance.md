@@ -23,3 +23,5 @@ The legacy unit inconsistencies and unvalidated numerical implementations are no
 No independent qualified geodesist has reviewed any new numerical implementation, and no numerical accuracy claim is made. The reference comparison is a limited data-domain review, not expert certification of a real-world measurement or fitness for any application. Any future proposal to add numerical geographic operations must have an independently qualified review, agreed reference data and acceptance criteria before inclusion. Do not use these tests as evidence for such operations.
 
 Release limitation: the supported library is a passive data-value foundation and offline syntax/domain validator. No transformation, physical accuracy, device, or tracking capability is supported.
+
+**Maintainer decision (2026-12-30):** close #8 for the data-only scope after the reference-domain and retirement evidence is verified. Require independent review before any future numerical functionality is accepted. This is scope acceptance, not independent expert or numerical certification.
