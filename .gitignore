@@ -1,17 +1,5 @@
-*.o
-*~
-.qmake.stash
-Makefile
-libgeotracker/libgeotracker.a
-look-angle-calculator/look-angle-calculator
-moc_*.cpp
-moc_predefs.h
-qrc_*.cpp
-target-tracker/target-tracker
-tests/target_wrapper.sh
-tests/tests
-
-# CMake out-of-source builds and local presets
+# Out-of-source CMake builds and local overrides
 /build/
 /CMakeUserPresets.json
 *.gcov
+*~

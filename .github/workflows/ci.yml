@@ -80,3 +80,56 @@ jobs:
             END { if (!found) exit 1 }
           ' build/coverage/library-report.txt
           echo "Source coverage for the retained data contract only; legacy code and future operations are excluded."
+
+  qt-free:
+    name: Minimal Linux / no Qt
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:24.04
+    env:
+      CXX: g++-14
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install minimal build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git g++-14 cmake make binutils
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify Qt packages and legacy build files are absent
+        run: |
+          packages="$(dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}\n')"
+          if printf '%s\n' "$packages" | grep -Ei '^ii[[:space:]]+(libqt|qt|qmake|python[23]-(pyqt|pyside))'; then
+            echo "Unexpected Qt package installed" >&2
+            exit 1
+          fi
+          if test -n "$(git ls-files '*.pro' '*.pri' '*.qrc')"; then
+            echo "Legacy qmake/resource metadata present" >&2
+            exit 1
+          fi
+          if grep -RE '(^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"]Q[A-Za-z]|Q_OBJECT|Q_GADGET|find_package\([[:space:]]*Qt)' include src apps tests cmake CMakeLists.txt; then
+            echo "Qt code/build reference present" >&2
+            exit 1
+          fi
+      - name: Configure
+        run: cmake --preset debug
+      - name: Build
+        run: cmake --build --preset debug --parallel
+      - name: Test
+        run: ctest --preset debug
+      - name: Inspect built artifact dependencies
+        run: |
+          for executable in build/debug/geotracker-validate build/debug/geotracker_value_tests build/debug/target_tracker_toolchain_probe; do
+            echo "Dependencies: $executable"
+            dependencies="$(ldd "$executable")"
+            printf '%s\n' "$dependencies"
+            if printf '%s\n' "$dependencies" | grep -Ei '(libQt|not found)'; then
+              echo "Qt or unresolved dependency present" >&2
+              exit 1
+            fi
+          done
+          echo "Static library unresolved symbol entries (for inspection):"
+          nm -C -u build/debug/libgeotracker.a

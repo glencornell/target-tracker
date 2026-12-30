@@ -1,0 +1,23 @@
+# Offline record validator
+
+`geotracker-validate` checks the syntax and value-domain contract of a finite, local regular file or standard-input stream. It does not calculate positions or directions, verify positional accuracy, or interact with hardware, sensors or remote services.
+
+Build with the documented CMake presets. Run:
+
+```sh
+./build/debug/geotracker-validate --help
+./build/debug/geotracker-validate path/to/local-records.txt
+printf '0,0\n1,-1,0\n' | ./build/debug/geotracker-validate -
+```
+
+The simple text format has exactly two or three comma-separated decimal fields per line: latitude in degrees, longitude in degrees, and optional ellipsoidal height in meters. Omit the third field entirely when height is unavailable. Spaces and tabs around fields and CRLF line endings are accepted; blank lines, headers, quoted fields, empty fields and extra fields are not supported. The validator uses the classic locale and rejects partial numbers or malformed input. All accepted records must satisfy the library's [data contract](api-design.md); the caller is responsible for supplying the declared reference-frame convention.
+
+| Status | Meaning |
+|---|---|
+| 0 | All records passed validation, or help was printed. |
+| 1 | Input path was not a regular file, could not be opened/read, was empty, contained a malformed/invalid record, or output failed. |
+| 2 | Invalid command-line usage. |
+
+A successful validation reports only the number of records. On failure the utility stops and prints a diagnostic (including line number when applicable) to stderr; it does not print a success summary or echo record contents. A final line without a newline is accepted. This is not a general-purpose CSV parser.
+
+The old look-angle calculator, target tracker, sample logs and framework adapters were removed; this utility is not a feature-compatible replacement. Its fixtures are new, synthetic inputs created in the integration test.
