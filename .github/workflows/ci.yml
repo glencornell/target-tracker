@@ -87,6 +87,9 @@ jobs:
         run: cmake --build --preset "${{ matrix.preset }}" --parallel
       - name: Test
         run: ctest --preset "${{ matrix.preset }}"
+      - name: Verify retained implementation coverage policy mechanism
+        if: matrix.preset == 'coverage'
+        run: bash tests/check_coverage_policy.sh
       - name: Report retained implementation coverage
         if: matrix.preset == 'coverage'
         run: |
