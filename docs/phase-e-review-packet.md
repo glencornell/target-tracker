@@ -2,12 +2,12 @@
 
 Tracking issue: [#17](https://github.com/glencornell/target-tracker/issues/17). Status: **pending independent review; no numerical functionality approved or implemented**.
 
-This packet is a request for review, not a numerical specification, certification or approval. The existing data-contract assessment in #8 was accepted for data validity only.
+The maintainer has confirmed civilian-only intent. No separate written civilian-use attestation, identity document or certification is required. This packet concerns technical evidence, not proof of intent, a numerical specification or professional certification. The existing data-contract assessment in #8 was accepted for data validity only.
 
 ## Intended civilian scope
 
 - Offline fixed-site surveying and passive observation of surveyed stationary locations, using locally supplied non-sensitive data.
-- A standalone offline calculator for the approved look-angle workflow. The reviewer must determine and approve the numerical result conventions, supported domain, limitations, error behavior and validation criteria before the implementation and its dependency can be selected.
+- A standalone offline calculator for the approved look-angle workflow. The technical result conventions, supported domain, limitations, error behavior and validation criteria must be defined and independently reviewed before numerical acceptance.
 - A separate archive inspection CLI that reports aggregate data quality for a finite local file without producing directional results. This non-numerical component does not establish measurement accuracy.
 - Exclusions: live relative-angle output, paired real-time positions, moving-object tracking/prediction, device integration, automatic following or control. Phase F's passive civilian GPS reporting is a separate work package.
 
@@ -17,10 +17,10 @@ This packet is a request for review, not a numerical specification, certificatio
 |---|---|
 | Use case and scope | Confirm the stated fixed-site civilian use case, intended inputs/outputs and limitations; identify any unsupported use. |
 | Data representation | Confirm the applicable reference conventions and units, treatment of absent height, provenance requirements and supported domain. Existing WGS 84 data validation alone is not evidence of numerical accuracy. |
-| Numerical acceptance | Specify and approve the result contract, error/uncertainty limitations, acceptance criteria and appropriate tolerances before implementation. |
+| Numerical acceptance | Review the result contract, error/uncertainty limitations, acceptance criteria and appropriate tolerances before numerical acceptance. |
 | Independent reference evidence | Identify independently sourced reference material, fixture provenance and redistribution rights; agree the verification method, reference-data coverage and discrepancy disposition. Do not use the legacy implementation or the proposed dependency as its own oracle. |
 | Dependency review | Review suitability for this particular civilian use case, independent correctness evidence, footprint, maintainability, licensing and reproducibility. No dependency is yet selected. |
-| Final evidence | Review the delivered functionality, documentation, actual independent comparisons, unresolved limitations and any discrepancies. Record acceptance or rejection in writing. |
+| Final evidence | Review the delivered functionality, documentation, actual independent comparisons, unresolved limitations and any discrepancies. Record the technical review disposition and supporting evidence. |
 
 ## AI software peer-review record (2026-12-30)
 
@@ -28,14 +28,14 @@ A delegated AI peer reviewer, separate from the implementation agent, examined t
 
 ## Reviewer record
 
-The maintainer should provide the identity and relevant qualifications of an independently qualified geospatial reviewer and their written assessment. Do not commit unnecessary personal data or private survey/location records. The assessment should state the review date, agreed scope, reference material and rights, requirements and acceptance criteria, findings, unresolved concerns and a clear approval decision.
+Independent review records should document the reviewer role, review date, agreed scope, reference material and rights, requirements and acceptance criteria, findings, unresolved concerns and technical disposition. Do not commit unnecessary personal data or private survey/location records. A delegated software reviewer may independently review engineering evidence; do not present that as professional geospatial certification or claim numerical results that were not tested.
 
 | Gate | Status |
 |---|---|
-| Maintainer approves detailed civilian workflow | Pending |
-| Independent reviewer identified and scope/criteria approved | Pending |
-| Independent reference evidence approved | Pending |
-| Dependency assessment and numerical implementation | Blocked until preceding gates |
+| Maintainer confirms civilian-only intent | Confirmed; no separate record required |
+| Detailed technical requirements and independent acceptance criteria | Pending |
+| Independent reference evidence | Pending |
+| Dependency assessment and numerical implementation | Not delivered |
 | Independent validation of delivered results | Not started |
 
-`#17` and `#11` must remain open while these gates are unmet. No independent qualified review is claimed by this document, and a successful build or data-contract test is not a substitute.
+`#17` and `#11` must remain open while these gates are unmet. No independent numerical validation is claimed by this document, and a successful build or data-contract test is not a substitute.

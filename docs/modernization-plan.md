@@ -67,6 +67,7 @@ The following is a dependency graph, not merely a list of suggestions. Resolve i
 | A1 | [#9](https://github.com/glencornell/target-tracker/issues/9) | Redesign offline utilities and input/error handling | #7 |
 | T1 | [#10](https://github.com/glencornell/target-tracker/issues/10) | Expand regression coverage and close the engineering review findings | #2, #5, #6, #7, #8, #9 |
 | T2 | [#25](https://github.com/glencornell/target-tracker/issues/25) | Verify and decide the retained implementation coverage gate | #10, PR #24 |
+| T3 | [#28](https://github.com/glencornell/target-tracker/issues/28) | Detect retained implementation files missing coverage enrollment | #25 |
 | F1 | [#17](https://github.com/glencornell/target-tracker/issues/17) | Restore missing civilian offline look-angle functionality and both named CLI workflows; independent numerical assurance | #4, #5, #7, #8, #9, #10 |
 | P1 | [#19](https://github.com/glencornell/target-tracker/issues/19) | Define passive GPS reporting cadence, data-quality and privacy requirements | #17 |
 | P2 | [#20](https://github.com/glencornell/target-tracker/issues/20) | Civilian GPS report inspection and recording | #17, #19 |
@@ -101,14 +102,14 @@ Complete #10 to consolidate coverage, diagnostics, tests and review-finding disp
 
 [#17](https://github.com/glencornell/target-tracker/issues/17) is a new release-blocking work package prompted by the missing capability in the Phase D foundation. Retain the existing validated geographic record and local record validator. Restore approved look-angle functionality for offline fixed-site civilian survey/observation use, with explicit units, data/reference conventions, validity and limitations. Provide the `look-angle-calculator` CLI for that fixed-site workflow and the `target-tracker` CLI for offline inspection/reporting of archived civilian observation/survey records. Define both CLI contracts anew, with explicit errors and documented examples. Live tracking, moving-target prediction, hardware integration and control are excluded.
 
-The [Phase E review packet](phase-e-review-packet.md) records the pending independent assurance gates. The [archive inspector](archive-inspector.md) implements the initial non-numerical data-quality portion only.
+The maintainer confirmed the project is intended for civilian purposes only. This establishes the intended use; no separate written civilian-use attestation or certification is required. Technical correctness and independent numerical evidence remain distinct. The [Phase E review packet](phase-e-review-packet.md) records the pending independent assurance gates. The [archive inspector](archive-inspector.md) implements the initial non-numerical data-quality portion only.
 
 Sequence:
 
-1. Approve the intended civilian workflows, limitations and numerical acceptance contract with the maintainer and an independent qualified geospatial reviewer.
+1. Record the maintainer-confirmed civilian workflow and exclusions. Define technical requirements, limitations and numerical acceptance criteria; review technical evidence independently, without requiring a separate civilian-use attestation.
 2. Evaluate and review geospatial library candidates (or another justified approach). Use CPM.cmake preferentially or reviewed direct vendoring; pin provenance and retain license notices. No selected library is assumed.
 3. Deliver the scoped numerical functionality and both offline CLI workflows without copying legacy numerical implementation or uncertain-provenance data. Preserve the Qt-free C++23 architecture.
-4. Independently validate against traceable reference evidence not derived from the chosen implementation or the old code. Agree tolerances in advance; document applicable domain, uncertainty and any discrepancies, and require independent qualified review of the evidence. Do not equate passing CI with numerical assurance.
+4. Independently validate against traceable reference evidence not derived from the chosen implementation or the old code. Agree tolerances in advance; document applicable domain, uncertainty and any discrepancies, and require independent technical review of the actual numerical evidence. Do not equate passing CI with numerical assurance.
 5. Re-run full build/test/coverage/sanitizer/install/consumer verification, document the delivered APIs and CLI examples, and update the release checklist.
 
 #### Phase E software peer-review burn-down
@@ -123,7 +124,7 @@ The delegated software review is recorded in the [Phase E review packet](phase-e
 | Floating-point conversion guarantees | Fixed in PR #24; distinguish decimal conversion/rounding from physical measurement or numerical accuracy. |
 | Coverage threshold not enforced | [#25](https://github.com/glencornell/target-tracker/issues/25); maintainer approved 80% per retained implementation file on 2026-12-30; CI enforces the threshold and verifies its failure path. |
 
-PR #24 and its [post-merge CI](https://github.com/glencornell/target-tracker/actions/runs/52830844412) passed all seven jobs. The five CTest tests include 31 validator and 20 archive CLI cases. This engineering evidence does not satisfy the independent qualified numerical assurance in #17. The four archive findings and the coverage-policy finding are tracking separately from the blocked numerical work package.
+PR #24 and its [post-merge CI](https://github.com/glencornell/target-tracker/actions/runs/52830844412) passed all seven jobs. The five CTest tests include 31 validator and 20 archive CLI cases. This engineering evidence does not establish numerical assurance for #17. The four archive findings and the coverage-policy finding are resolved. The additional generic coverage-inventory safeguard is tracked in [#28](https://github.com/glencornell/target-tracker/issues/28). Numerical work remains incomplete.
 
 **Exit gate:** all acceptance criteria in #17 are met, including recorded independent numerical review, otherwise leave #17 and #11 open. No release or merge into `main` until Phase F and #11 are also approved.
 
@@ -148,8 +149,8 @@ Sequence:
 | Build | Clean, out-of-source CMake builds; Debug and Release; explicit C++23 compiler/standard-library baseline; supported GCC/Clang CI. |
 | Tests | CTest exercises the actual library artifact and retained utilities; deterministic test fixtures; failure output and nonzero status on failure. |
 | Diagnostics | Warning policy enforced on project-owned code; supported ASan/UBSan checks run, with failures treated as failures. |
-| Coverage | Measure baseline and report project-owned retained code, excluding vendored sources with rationale. Maintainer-approved 80% minimum line coverage for each retained implementation file (#25); fail CI for any file below the floor and test negative enforcement independently. Critical public contracts require direct tests irrespective of the aggregate metric. |
-| Correctness | Documented invariants and error behavior; independent qualified geospatial review, traceable independent fixtures, prior agreed acceptance tolerances and explicit limitations for approved civilian/offline numerical functionality; no unresolved correctness blockers. |
+| Coverage | Measure baseline and report project-owned retained code, excluding vendored sources with rationale. Maintainer-approved 80% minimum line coverage for each retained implementation file (#25); fail CI for any file below the floor or omitted from coverage enrollment (#28), and test negative enforcement independently. Critical public contracts require direct tests irrespective of the aggregate metric. |
+| Correctness | Documented invariants and error behavior; independent technical review of numerical evidence, traceable independent fixtures, prior agreed acceptance tolerances and explicit limitations for approved civilian/offline numerical functionality; no unresolved correctness blockers. |
 | Passive reporting | Independently reviewed source-report fidelity, observed reporting cadence, documented quality/uncertainty/status behavior, authorization/privacy and known limitations; no real-time directional output or control guarantee. |
 | Qt independence | Successful build/test/install/consumer check in an environment with no Qt installed; review direct/transitive link and runtime dependencies. |
 | Packaging | Clean CMake install/export and downstream consumer smoke test. No legacy API commitment. |
@@ -160,7 +161,7 @@ Sequence:
 
 Confirmed: no Qt, no backward compatibility, minimal dependencies, CPM.cmake preferred for approved third-party packages (reviewed direct vendoring permitted), development on `v2`. Offline look-angle functionality and the two named CLI applications are tracked in #17. Passive civilian GPS reporting at incoming-report cadence is tracked in #19–#21. Dead reckoning and sensor fusion are deferred, not release scope.
 
-Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; 80% per-retained-implementation-file line coverage threshold approved by the maintainer (#25). Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, reviewer identity, independent numerical acceptance criteria, approved GPS report sources, reporting requirements and privacy arrangements remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
+Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; 80% per-retained-implementation-file line coverage threshold approved by the maintainer (#25). Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, independent numerical acceptance criteria, approved GPS report sources, reporting requirements and privacy arrangements remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
 
 ## 8. Working agreement
 
