@@ -1,4 +1,4 @@
-name: C++23 foundation CI
+name: C++23 library CI
 
 on:
   pull_request:
@@ -69,8 +69,14 @@ jobs:
         run: cmake --build --preset "${{ matrix.preset }}" --parallel
       - name: Test
         run: ctest --preset "${{ matrix.preset }}"
-      - name: Foundation coverage (toolchain probe only)
+      - name: Report retained library source coverage
         if: matrix.preset == 'coverage'
         run: |
-          echo "Phase A: coverage applies only to the toolchain probe, not the unported library."
-          gcov-14 -b -c build/coverage/CMakeFiles/target_tracker_toolchain_probe.dir/cmake/toolchain_probe.cpp.gcno
+          gcov-14 -b -c build/coverage/CMakeFiles/geotracker.dir/src/geographic_coordinate.cpp.gcno > build/coverage/library-report.txt
+          awk '
+            /^File .*geographic_coordinate[.]cpp/ { found=1; show=1; print; next }
+            /^File / { show=0 }
+            show && /^(Lines executed:|Branches executed:|Taken at least once:|Calls executed:)/ { print }
+            END { if (!found) exit 1 }
+          ' build/coverage/library-report.txt
+          echo "Source coverage for the retained data contract only; legacy code and future operations are excluded."

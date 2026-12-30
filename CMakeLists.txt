@@ -50,8 +50,7 @@ if(TARGET_TRACKER_ENABLE_COVERAGE)
     target_link_options(target_tracker_project_options INTERFACE --coverage)
 endif()
 
-# Phase A deliberately has no migrated production library or application yet.
-# Always compile the probe so even BUILD_TESTING=OFF checks the language/library contract.
+# Always compile the separate probe so even BUILD_TESTING=OFF checks the language/library contract.
 add_executable(target_tracker_toolchain_probe cmake/toolchain_probe.cpp)
 target_link_libraries(target_tracker_toolchain_probe PRIVATE target_tracker_project_options)
 set_target_properties(target_tracker_toolchain_probe PROPERTIES
@@ -59,8 +58,40 @@ set_target_properties(target_tracker_toolchain_probe PROPERTIES
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
+# The supported library contains data/value contracts only. Historical Qt sources
+# remain excluded from its public include paths and compilation.
+add_library(geotracker STATIC src/geographic_coordinate.cpp)
+add_library(geotracker::geotracker ALIAS geotracker)
+target_include_directories(geotracker PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>)
+target_compile_features(geotracker PUBLIC cxx_std_23)
+target_link_libraries(geotracker PRIVATE target_tracker_project_options)
+set_target_properties(geotracker PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO)
+
 if(BUILD_TESTING)
     add_test(NAME toolchain_contract COMMAND target_tracker_toolchain_probe)
+
+    # This target only compiles; it checks the public header and consumer contract.
+    add_library(geotracker_public_header_check OBJECT tests/public_header_check.cpp)
+    target_link_libraries(geotracker_public_header_check PRIVATE
+        geotracker::geotracker target_tracker_project_options)
+    set_target_properties(geotracker_public_header_check PROPERTIES
+        CXX_STANDARD 23
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO)
+
+    add_executable(geotracker_value_tests tests/geographic_coordinate_tests.cpp)
+    target_link_libraries(geotracker_value_tests PRIVATE
+        geotracker::geotracker target_tracker_project_options)
+    set_target_properties(geotracker_value_tests PROPERTIES
+        CXX_STANDARD 23
+        CXX_STANDARD_REQUIRED YES
+        CXX_EXTENSIONS NO)
+    add_test(NAME geographic_coordinate_contract COMMAND geotracker_value_tests)
 endif()
 
-message(STATUS "Phase A: building the C++23 toolchain probe only; legacy code is not part of this build")
+message(STATUS "Building the Qt-free data-only library and toolchain probe; legacy code is excluded")

@@ -1,10 +1,10 @@
 # Build and verification
 
-## Supported foundation
+## Supported build
 
 Linux is the initial supported environment. Use CMake 3.28 or later, Make, and GCC 14 (GNU standard library) or Clang 18 with a compatible C++23 standard library. On Ubuntu 24.04 the CI Clang configuration uses libc++ 18 and libc++abi 18 development packages. The compiler probe requires C++23 language mode, `std::expected` and `std::to_underlying`; unsupported compiler/library combinations fail compilation.
 
-This phase builds **only** `target_tracker_toolchain_probe`, a non-installed executable used to check the language/library contract. No production library or utility has been migrated. The retained historical Qt/qmake code is excluded from the target graph, not silently built or claimed to be correct.
+The supported build produces the static `geotracker` data-only library (CMake alias `geotracker::geotracker`) and a separate non-installed toolchain probe. With testing enabled, a standalone consumer-header compile check and a library-linked contract test also build. The historical Qt/qmake code remains excluded; no historical numerical or application behavior is claimed validated.
 
 ## Commands
 
@@ -40,15 +40,15 @@ ctest --preset sanitizers
 CXX=g++-14 cmake --preset coverage
 cmake --build --preset coverage --parallel
 ctest --preset coverage
-gcov-14 -b -c build/coverage/CMakeFiles/target_tracker_toolchain_probe.dir/cmake/toolchain_probe.cpp.gcno
+gcov-14 -b -c build/coverage/CMakeFiles/geotracker.dir/src/geographic_coordinate.cpp.gcno
 ```
 
-CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage report concerns **only the foundation probe**. It is not a measure of migrated production code; future tests must link the actual library artifact. Do not apply a production coverage gate until production code exists and eligible coverage is measured.
+CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage job reports statistics for the project-owned retained library source, not the toolchain probe or standard-library headers. Contract tests link the actual library artifact. This is baseline evidence; final coverage eligibility and gates are established in #10.
 
 ## Dependencies
 
-The foundation has no third-party library dependencies, requires no dependency downloads at configure time, and does not need Qt. If a future issue justifies a third-party library, vendor a pinned CPM.cmake release into `cmake/`, retain its license and provenance, pin the approved library version, and document cache/offline build requirements. Do not add CPM or another dependency merely to demonstrate a package manager.
+The supported library has no third-party library dependencies, requires no dependency downloads at configure time, and does not need Qt. If a future issue justifies a third-party library, vendor a pinned CPM.cmake release into `cmake/`, retain its license and provenance, pin the approved library version, and document cache/offline build requirements. Do not add CPM or another dependency merely to demonstrate a package manager.
 
 ## CI
 
-The Actions workflow builds and tests Debug and Release with GCC and Clang; separate GCC jobs exercise sanitizers and coverage. Ubuntu 24.04, CMake 3.28+ and the specified compiler/library baseline are checked through the actual job commands. The foundation probe is not evidence of legacy functionality or independent numerical validity.
+The Actions workflow builds and tests Debug and Release with GCC and Clang; separate GCC jobs exercise sanitizers and coverage. Ubuntu 24.04, CMake 3.28+ and the specified compiler/library baseline are checked through the actual job commands. Neither the toolchain probe nor the data-contract tests establish legacy functionality or independent numerical validity.
