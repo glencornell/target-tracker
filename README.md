@@ -1,21 +1,40 @@
 # target-tracker
 
-A project under modernization for passive civilian observation and offline geospatial analysis.
+A Qt-free C++23 library for validated geographic data records, with a separate offline local-record validator. The library stores caller-supplied WGS 84 geographic records; it does not calculate positions or directions, establish measurement accuracy, track moving objects or control hardware.
 
-**Current status:** the Qt-free C++23 library provides a validated, data-only geographic coordinate record. An offline local-record validator checks the data contract. The historical numerical implementations and applications have been removed. No geospatial calculation or hardware integration is implemented.
+## Build and test
 
-## Build the Qt-free library
-
-Prerequisites: Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library (including `std::expected`).
+Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library.
 
 ```sh
 cmake --preset debug
-cmake --build --preset debug
+cmake --build --preset debug --parallel
 ctest --preset debug
 ```
 
-Use `release` in place of `debug` for a Release build. See [build and verification](docs/build.md) for compiler selection, sanitizer and coverage commands.
+Use `release` for Release builds. No additional project library dependencies or dependency downloads are required.
 
-No third-party runtime or test framework is required. The new build and source tree are Qt-free; see [legacy retirement](docs/legacy-retirement.md) for removed code and attribution. See [offline validator usage](docs/offline-validator.md) for the utility.
+## Consume the library
 
-See the [API and coding conventions](docs/api-design.md), [review dispositions](docs/phase-b-review-dispositions.md), [data assurance](docs/data-assurance.md) and the [modernization plan](docs/modernization-plan.md) for sequencing and scope.
+Install a non-instrumented build locally (see the [release checklist](docs/release-readiness.md) before redistribution):
+
+```sh
+cmake --preset release
+cmake --build --preset release --parallel
+cmake --install build/release --prefix "$PWD/install"
+cmake -S examples -B build/example -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build build/example
+./build/example/coordinate
+```
+
+Downstream CMake projects use `find_package(geotracker CONFIG REQUIRED)` and link `geotracker::geotracker`, which propagates the C++23 requirement. See [the example](examples/coordinate.cpp).
+
+## Documentation
+
+- [API and architecture](docs/api-design.md)
+- [Build, tests and contributor commands](docs/build.md)
+- [Offline validator](docs/offline-validator.md)
+- [Data assurance and limitations](docs/data-assurance.md)
+- [Review dispositions](docs/review-dispositions.md) and [release readiness](docs/release-readiness.md)
+
+The historical Qt and numerical implementation remains in Git history; see [retirement and attribution](docs/legacy-retirement.md). No compatibility with it is promised.

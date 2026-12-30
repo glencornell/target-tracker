@@ -47,6 +47,22 @@ jobs:
         run: cmake --build --preset "${{ matrix.preset }}" --parallel
       - name: Test
         run: ctest --preset "${{ matrix.preset }}"
+      - name: Install, relocate and test downstream consumer
+        if: matrix.preset == 'release'
+        run: |
+          stage="$RUNNER_TEMP/geotracker-original"
+          relocated="$RUNNER_TEMP/geotracker-relocated"
+          cmake --install build/release --prefix "$stage"
+          mv "$stage" "$relocated"
+          cmake -S tests/consumer -B "$RUNNER_TEMP/geotracker-consumer" \
+            -DGEOTRACKER_TEST_PREFIX="$relocated"
+          cmake --build "$RUNNER_TEMP/geotracker-consumer" --parallel
+          ctest --test-dir "$RUNNER_TEMP/geotracker-consumer" --output-on-failure
+          printf '0,0\n' | "$relocated/bin/geotracker-validate"
+          cmake -S examples -B "$RUNNER_TEMP/geotracker-example" \
+            -DCMAKE_PREFIX_PATH="$relocated"
+          cmake --build "$RUNNER_TEMP/geotracker-example" --parallel
+          "$RUNNER_TEMP/geotracker-example/coordinate"
 
   instrumented:
     name: GCC / ${{ matrix.preset }}
@@ -69,17 +85,12 @@ jobs:
         run: cmake --build --preset "${{ matrix.preset }}" --parallel
       - name: Test
         run: ctest --preset "${{ matrix.preset }}"
-      - name: Report retained library source coverage
+      - name: Report retained implementation coverage
         if: matrix.preset == 'coverage'
         run: |
-          gcov-14 -b -c build/coverage/CMakeFiles/geotracker.dir/src/geographic_coordinate.cpp.gcno > build/coverage/library-report.txt
-          awk '
-            /^File .*geographic_coordinate[.]cpp/ { found=1; show=1; print; next }
-            /^File / { show=0 }
-            show && /^(Lines executed:|Branches executed:|Taken at least once:|Calls executed:)/ { print }
-            END { if (!found) exit 1 }
-          ' build/coverage/library-report.txt
-          echo "Source coverage for the retained data contract only; legacy code and future operations are excluded."
+          set -o pipefail
+          cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" \
+            -DMIN_LINE_PERCENT=0 -P tests/check_coverage.cmake | tee build/coverage/source-report.txt
 
   qt-free:
     name: Minimal Linux / no Qt
@@ -133,3 +144,23 @@ jobs:
           done
           echo "Static library unresolved symbol entries (for inspection):"
           nm -C -u build/debug/libgeotracker.a
+      - name: Install with tests disabled and consume without Qt
+        run: |
+          cmake -S . -B build/install -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF -DTARGET_TRACKER_WARNINGS_AS_ERRORS=ON
+          cmake --build build/install --parallel
+          cmake --install build/install --prefix "$RUNNER_TEMP/geotracker-stage"
+          mv "$RUNNER_TEMP/geotracker-stage" "$RUNNER_TEMP/geotracker-relocated"
+          cmake -S tests/consumer -B build/consumer \
+            -DGEOTRACKER_TEST_PREFIX="$RUNNER_TEMP/geotracker-relocated"
+          cmake --build build/consumer --parallel
+          ctest --test-dir build/consumer --output-on-failure
+          printf '0,0\n' | "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate"
+          for executable in build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate"; do
+            dependencies="$(ldd "$executable")"
+            printf '%s\n' "$dependencies"
+            if printf '%s\n' "$dependencies" | grep -Ei '(libQt|not found)'; then
+              echo "Qt or unresolved dependency present" >&2
+              exit 1
+            fi
+          done

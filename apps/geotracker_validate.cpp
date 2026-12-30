@@ -22,7 +22,7 @@ constexpr std::string_view usage = "Usage: geotracker-validate [FILE|-]\n"
 
 [[nodiscard]] auto trim(std::string_view field) noexcept -> std::string_view
 {
-    constexpr std::string_view whitespace = " \t\r";
+    constexpr std::string_view whitespace = " \t";
     const auto begin = field.find_first_not_of(whitespace);
     if (begin == std::string_view::npos) {
         return {};
@@ -41,7 +41,7 @@ constexpr std::string_view usage = "Usage: geotracker-validate [FILE|-]\n"
     std::istringstream stream{std::string{field}};
     stream.imbue(std::locale::classic());
     double value{};
-    if (!(stream >> value) || stream.peek() != std::char_traits<char>::eof()) {
+    if (!(stream >> std::noskipws >> value) || stream.peek() != std::char_traits<char>::eof()) {
         return std::nullopt;
     }
     return value;
@@ -63,6 +63,9 @@ constexpr std::string_view usage = "Usage: geotracker-validate [FILE|-]\n"
 [[nodiscard]] auto parse_record(std::string_view record)
     -> std::expected<GeographicCoordinate, std::string_view>
 {
+    if (record.ends_with('\r')) {
+        record.remove_suffix(1);
+    }
     const auto first = record.find(',');
     if (first == std::string_view::npos) {
         return std::unexpected{"expected two or three comma-separated fields"};
@@ -142,6 +145,11 @@ auto main(int argc, char* argv[]) -> int
     const auto argument = argc == 2 ? std::string_view{argv[1]} : std::string_view{"-"};
     if (argument == "--help") {
         std::cout << usage;
+        std::cout.flush();
+        if (!std::cout) {
+            std::cerr << "error: output write failed\n";
+            return 1;
+        }
         return 0;
     }
     if (argument == "-") {

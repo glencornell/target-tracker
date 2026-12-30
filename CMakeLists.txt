@@ -7,6 +7,8 @@ endif()
 project(target_tracker LANGUAGES CXX)
 
 include(CTest)
+include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 option(TARGET_TRACKER_WARNINGS_AS_ERRORS "Treat warnings in project-owned code as errors" OFF)
 option(TARGET_TRACKER_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
@@ -63,9 +65,9 @@ add_library(geotracker STATIC src/geographic_coordinate.cpp)
 add_library(geotracker::geotracker ALIAS geotracker)
 target_include_directories(geotracker PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>)
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 target_compile_features(geotracker PUBLIC cxx_std_23)
-target_link_libraries(geotracker PRIVATE target_tracker_project_options)
+target_link_libraries(geotracker PRIVATE $<BUILD_INTERFACE:target_tracker_project_options>)
 set_target_properties(geotracker PROPERTIES
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED YES
@@ -79,6 +81,28 @@ set_target_properties(geotracker_validate PROPERTIES
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
+
+
+# Instrumented artifacts are for verification, not installation.
+if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
+    set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/geotracker")
+    configure_package_config_file(
+        cmake/geotrackerConfig.cmake.in
+        "${CMAKE_CURRENT_BINARY_DIR}/geotrackerConfig.cmake"
+        INSTALL_DESTINATION "${package_dir}")
+
+    install(TARGETS geotracker EXPORT geotrackerTargets
+        ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    install(TARGETS geotracker_validate
+        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(DIRECTORY include/geotracker
+        DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
+    install(EXPORT geotrackerTargets
+        NAMESPACE geotracker::
+        DESTINATION "${package_dir}")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/geotrackerConfig.cmake"
+        DESTINATION "${package_dir}")
+endif()
 
 if(BUILD_TESTING)
     add_test(NAME toolchain_contract COMMAND target_tracker_toolchain_probe)
