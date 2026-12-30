@@ -72,7 +72,7 @@ The following is a dependency graph, not merely a list of suggestions. Resolve i
 | P1 | [#19](https://github.com/glencornell/target-tracker/issues/19) | Define passive GPS reporting cadence, data-quality and privacy requirements | #17 |
 | P2 | [#20](https://github.com/glencornell/target-tracker/issues/20) | Civilian GPS report inspection and recording | #17, #19 |
 | P3 | [#21](https://github.com/glencornell/target-tracker/issues/21) | Independent verification of reporting, cadence and release checks | #17, #19, #20 |
-| R1 | [#11](https://github.com/glencornell/target-tracker/issues/11) | Package the library, publish concise documentation and review release readiness | #10, #17, #19, #20, #21, #25 |
+| R1 | [#11](https://github.com/glencornell/target-tracker/issues/11) | Package the library, publish concise documentation and review release readiness | #10, #17, #19, #20, #21, #25, #28 |
 
 ### Phase A — Build and scope
 
@@ -109,7 +109,7 @@ Sequence:
 1. Record the maintainer-confirmed civilian workflow and exclusions. Define technical requirements, limitations and numerical acceptance criteria; review technical evidence independently, without requiring a separate civilian-use attestation.
 2. Evaluate and review geospatial library candidates (or another justified approach). Use CPM.cmake preferentially or reviewed direct vendoring; pin provenance and retain license notices. No selected library is assumed.
 3. Deliver the scoped numerical functionality and both offline CLI workflows without copying legacy numerical implementation or uncertain-provenance data. Preserve the Qt-free C++23 architecture.
-4. Independently validate against traceable reference evidence not derived from the chosen implementation or the old code. Agree tolerances in advance; document applicable domain, uncertainty and any discrepancies, and require independent technical review of the actual numerical evidence. Do not equate passing CI with numerical assurance.
+4. Independently validate against traceable reference evidence not derived from the chosen implementation or the old code. Agree tolerances in advance; document applicable domain, uncertainty and any discrepancies, and require independent technical review of the actual numerical evidence by a reviewer with relevant subject-matter expertise. Do not equate passing CI with numerical assurance.
 5. Re-run full build/test/coverage/sanitizer/install/consumer verification, document the delivered APIs and CLI examples, and update the release checklist.
 
 #### Phase E software peer-review burn-down

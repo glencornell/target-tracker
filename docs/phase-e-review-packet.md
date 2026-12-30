@@ -28,7 +28,7 @@ A delegated AI peer reviewer, separate from the implementation agent, examined t
 
 ## Reviewer record
 
-Independent review records should document the reviewer role, review date, agreed scope, reference material and rights, requirements and acceptance criteria, findings, unresolved concerns and technical disposition. Do not commit unnecessary personal data or private survey/location records. A delegated software reviewer may independently review engineering evidence; do not present that as professional geospatial certification or claim numerical results that were not tested.
+Independent technical review requires relevant subject-matter expertise. Review records should document the reviewer role, review date, agreed scope, reference material and rights, requirements and acceptance criteria, findings, unresolved concerns and technical disposition. Do not commit unnecessary personal data or private survey/location records. A delegated software reviewer may independently review engineering evidence; do not present that as professional geospatial certification or claim numerical results that were not tested.
 
 | Gate | Status |
 |---|---|
