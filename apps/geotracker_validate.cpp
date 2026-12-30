@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <expected>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <locale>
@@ -9,6 +10,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 namespace {
 
@@ -150,7 +152,14 @@ auto main(int argc, char* argv[]) -> int
         return 2;
     }
 
-    std::ifstream file{std::string{argument}};
+    const std::filesystem::path path{argument};
+    std::error_code file_status;
+    if (!std::filesystem::is_regular_file(path, file_status) || file_status) {
+        std::cerr << "error: cannot open input file\n";
+        return 1;
+    }
+
+    std::ifstream file{path};
     if (!file) {
         std::cerr << "error: cannot open input file\n";
         return 1;

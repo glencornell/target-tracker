@@ -65,12 +65,4 @@ check_case(missing_field "${missing}" 1 "" "error: line 1: longitude is not a de
 check_case(trailing_comma "${trailing}" 1 "" "error: line 1: height is not a decimal number\n")
 check_case(overflow "${out_of_range_number}" 1 "" "error: line 1: height is not a decimal number\n")
 
-# A directory is not a readable regular-record input. The standard library may
-# report the error at open or at read time; either must fail without success output.
-execute_process(COMMAND "${VALIDATOR}" "${TEST_WORK_DIR}" INPUT_FILE "${empty}"
-    RESULT_VARIABLE directory_code OUTPUT_VARIABLE directory_output ERROR_VARIABLE directory_error)
-if(NOT "${directory_code}" STREQUAL "1" OR NOT "${directory_output}" STREQUAL "" OR
-   NOT ("${directory_error}" STREQUAL "error: cannot open input file\n" OR
-        "${directory_error}" STREQUAL "error: input read failed\n"))
-    message(FATAL_ERROR "directory input did not fail correctly")
-endif()
+check_case(directory_input "${empty}" 1 "" "error: cannot open input file\n" "${TEST_WORK_DIR}")

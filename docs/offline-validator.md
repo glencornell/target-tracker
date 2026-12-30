@@ -1,6 +1,6 @@
 # Offline record validator
 
-`geotracker-validate` checks the syntax and value-domain contract of a finite, local file or input stream. It does not calculate positions or directions, verify positional accuracy, or interact with hardware, sensors or remote services.
+`geotracker-validate` checks the syntax and value-domain contract of a finite, local regular file or standard-input stream. It does not calculate positions or directions, verify positional accuracy, or interact with hardware, sensors or remote services.
 
 Build with the documented CMake presets. Run:
 
@@ -15,7 +15,7 @@ The simple text format has exactly two or three comma-separated decimal fields p
 | Status | Meaning |
 |---|---|
 | 0 | All records passed validation, or help was printed. |
-| 1 | Input could not be opened/read, was empty, contained a malformed/invalid record, or output failed. |
+| 1 | Input path was not a regular file, could not be opened/read, was empty, contained a malformed/invalid record, or output failed. |
 | 2 | Invalid command-line usage. |
 
 A successful validation reports only the number of records. On failure the utility stops and prints a diagnostic (including line number when applicable) to stderr; it does not print a success summary or echo record contents. A final line without a newline is accepted. This is not a general-purpose CSV parser.
