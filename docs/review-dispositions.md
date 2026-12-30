@@ -9,7 +9,7 @@ These dispositions apply to the supported data-only implementation, not to histo
 | Manual union/discriminator lifetime, non-owning references, mutable callback arguments | Retired | No manual union, observer hierarchy or callback machinery in the supported API. |
 | Allocation, manual deletion and shutdown paths | Retired | No owned device state or application runtime; ordinary RAII and value semantics. |
 | Qt/qmake, deployment/version scripts and adapters | Retired | Deleted active legacy sources; no Qt build/link requirements; minimal-container CI. |
-| Legacy CLI and log input, error handling, status | Retired; fixed for new offline validator | Process tests assert status, diagnostics and output; decimal whitespace and help-output error regressions covered. |
+| Legacy CLI and log input, error handling, status | Retired; fixed for new offline validator | Process tests assert status, diagnostics and output; decimal whitespace, nonfinite-token portability, and help-output error regressions covered. |
 | Inconsistent units and unverified numerical implementation | Retired; future numerical work deferred | Explicit named data fields; no numerical geospatial implementation or accuracy claims. Independent qualified review required before accepting numerical functionality. |
 | Recompiled test copies, weak assertions, absent CI | Fixed | Tests link real library; assertions remain effective in Release; self-contained public header compile check. |
 | Coverage restricted to library | Fixed | Report both retained implementation translation units and branch outcomes separately; exclude test harnesses, probe, headers and standard libraries. |
@@ -20,4 +20,4 @@ The independent data-contract checks are not a numerical certification. The libr
 
 ## Verification
 
-The CI matrix exercises GCC and Clang Debug/Release with warnings as errors, GCC ASan/UBSan and GCC coverage. The process suite includes 26 cases on Linux, including two output-failure checks using `/dev/full`. Source coverage includes `src/geographic_coordinate.cpp` and `apps/geotracker_validate.cpp`; branch execution is informational, not an accuracy metric. Defensive error paths (e.g., a regular file becoming unreadable between status/open checks) may not be exercised deterministically. Tests of explicit data contracts remain required regardless of aggregate coverage.
+The CI matrix exercises GCC and Clang Debug/Release with warnings as errors, GCC ASan/UBSan and GCC coverage. The process suite includes 29 cases on Linux, including two output-failure checks using `/dev/full`. Source coverage includes `src/geographic_coordinate.cpp` and `apps/geotracker_validate.cpp`; branch execution is informational, not an accuracy metric. Defensive error paths (e.g., a regular file becoming unreadable between status/open checks) may not be exercised deterministically. Tests of explicit data contracts remain required regardless of aggregate coverage.

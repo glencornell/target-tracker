@@ -1,5 +1,6 @@
 #include <geotracker/geographic_coordinate.hpp>
 
+#include <cmath>
 #include <cstddef>
 #include <expected>
 #include <filesystem>
@@ -34,14 +35,16 @@ constexpr std::string_view usage = "Usage: geotracker-validate [FILE|-]\n"
 [[nodiscard]] auto parse_decimal(std::string_view field) -> std::optional<double>
 {
     field = trim(field);
-    if (field.empty()) {
+    if (field.empty() ||
+        field.find_first_not_of("0123456789+-.eE") != std::string_view::npos) {
         return std::nullopt;
     }
 
     std::istringstream stream{std::string{field}};
     stream.imbue(std::locale::classic());
     double value{};
-    if (!(stream >> std::noskipws >> value) || stream.peek() != std::char_traits<char>::eof()) {
+    if (!(stream >> std::noskipws >> value) || stream.peek() != std::char_traits<char>::eof() ||
+        !std::isfinite(value)) {
         return std::nullopt;
     }
     return value;

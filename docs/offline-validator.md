@@ -10,7 +10,7 @@ Build with the documented CMake presets. Run:
 printf '0,0\n1,-1,0\n' | ./build/debug/geotracker-validate -
 ```
 
-The simple text format has exactly two or three comma-separated decimal fields per line: latitude in degrees, longitude in degrees, and optional ellipsoidal height in meters. Omit the third field entirely when height is unavailable. Spaces and tabs around fields and an optional terminal carriage return (including CRLF line endings) are accepted; blank lines, headers, quoted fields, empty fields and extra fields are not supported. The validator uses the classic locale and rejects partial numbers or malformed input. All accepted records must satisfy the library's [data contract](api-design.md); the caller is responsible for supplying the declared reference-frame convention.
+The simple text format has exactly two or three comma-separated decimal fields per line: latitude in degrees, longitude in degrees, and optional ellipsoidal height in meters. Omit the third field entirely when height is unavailable. Spaces and tabs around fields and an optional terminal carriage return (including CRLF line endings) are accepted; blank lines, headers, quoted fields, empty fields and extra fields are not supported. The validator uses the classic locale and accepts ordinary decimal/scientific notation, and rejects hexadecimal, nonfinite, partial or otherwise malformed numbers. All accepted records must satisfy the library's [data contract](api-design.md); the caller is responsible for supplying the declared reference-frame convention.
 
 | Status | Meaning |
 |---|---|
