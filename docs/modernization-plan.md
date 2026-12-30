@@ -2,17 +2,17 @@
 
 **Target branch:** `v2`  
 **Review baseline:** [`32d8ba8`](https://github.com/glencornell/target-tracker/commit/32d8ba82db9d7ed6db828717fa2484d3424f1d47) (main)  
-**Status:** Proposed implementation sequence; tickets created.  
+**Status:** Phases A–C and Phase D technical work complete for the data-only foundation. Phase E restores the missing civilian offline functionality; release #11 remains open and blocked.  
 **Scope:** Passive civilian observation, surveying and offline geospatial software.
 
 ## 1. Objective and constraints
 
-Build a dependable, maintainable, Qt-free C++ library and only those utilities justified by the agreed civilian use. The legacy implementation is a prototype, not a compatibility contract.
+Build a dependable, maintainable, Qt-free C++ library and only those utilities justified by the agreed civilian use. The legacy implementation is a prototype, not a compatibility contract. Preserve the intended civilian offline functionality, not its implementation or API shape. The Phase D data-only library is an intermediate deliverable, not a functional replacement for the original project.
 
 - **C++23 and CMake.** Modernize the build first, establish automated tests and diagnostics early, and then migrate retained code.
 - **No Qt dependency whatsoever:** no Qt public types, runtime libraries, build tooling, test framework, or Qt-specific generated/build artifacts in supported deliverables.
 - **No backward API/ABI compatibility obligation.** Simplify or remove legacy abstractions rather than reproducing them mechanically.
-- **Minimal dependencies.** Prefer the C++ standard library; third-party libraries are acceptable only when justified. If used, obtain them through a pinned, vendored `cmake/CPM.cmake`, not an implicit network bootstrap or scattered dependency mechanisms.
+- **Minimal dependencies.** Prefer the C++ standard library; third-party libraries are acceptable only when justified. Prefer a pinned, vendored `cmake/CPM.cmake` for approved dependencies; direct vendoring is acceptable if justified and reviewed. No implicit network bootstrap or floating versions.
 - **Separation of concerns.** Keep portable data/value contracts independent of I/O and examples. Retain only needed civilian/offline functionality; platform-specific live integrations or device control are outside this plan.
 - **Evidence over assumptions.** Do not promote legacy numerical outputs, a passing build, or a high coverage percentage to claims of physical accuracy or suitability.
 
@@ -22,7 +22,7 @@ No changes to `main` are planned. No implementation, release, or merge is author
 
 The source review found undefined object-lifetime behavior in a manually managed union; potentially indeterminate value-type members; inconsistent equality behavior; ambiguous ownership and error contracts; weak input and shutdown handling; incomplete numerical assurance; and a legacy Qt/qmake build.
 
-The existing test suite has two test methods in one source file, recompiles library sources instead of linking the library artifact, and has no checked-in CI workflow. No functioning Qt build/test was available during the review. The current numerical behavior has not been independently validated.
+The historical baseline test suite has two test methods in one source file, recompiles library sources instead of linking the library artifact, and has no checked-in CI workflow. No functioning Qt build/test was available during the review. The historical numerical behavior was not independently validated. As of Phase D, the supported library contains no numerical geographic calculations and neither original CLI is available. The project must address that functional gap before release.
 
 Track each review finding as **fixed**, **retired**, **deferred with rationale**, or **open**. Retiring an unnecessary abstraction is preferable to porting it solely to preserve historical API shape. The old branch is the historical baseline, not the correctness oracle.
 
@@ -32,7 +32,7 @@ The new API will be designed from the requirements rather than the existing Qt i
 
 | Boundary | Responsibility |
 |---|---|
-| Portable library | Documented, independently verifiable data/value contracts for the retained civilian/offline scope. |
+| Portable library | Documented data/value contracts and independently reviewed offline civilian geospatial functionality within the approved fixed-site survey/observation scope. |
 | Application/utility layer | Input handling, output formatting and exit status. No framework dependency leaks into the library. |
 | Tests | Deterministic unit and consumer-level checks against the actual library artifact; fixtures distinct from examples. |
 | Examples | Small, documented, opt-in demonstrations, not production dependencies or disguised tests. |
@@ -44,7 +44,8 @@ Use C++23 idioms based on need rather than novelty: RAII, Rule of Zero, explicit
 
 - Default runtime dependencies: the C++ standard library. CMake and a supported compiler are build prerequisites.
 - Use CTest and lightweight standard C++ tests by default. Consider a narrowly scoped testing or other library only after a documented comparison of need, maintenance, license, portability, size and alternatives.
-- If a dependency is approved, vendor an identified upstream `CPM.cmake` release into `cmake/`, including applicable license and version/source information. Pin dependencies to immutable versions and record provenance; avoid floating branches and automatic unreviewed upgrades.
+- For geospatial mathematics, compare suitable established libraries after the civilian requirements are defined. PROJ is neither mandatory nor excluded; select on independently reviewable correctness evidence, suitability, footprint, maintenance, portability, licensing and dependencies, not familiarity.
+- Prefer vendoring an identified upstream `CPM.cmake` release into `cmake/`, including applicable license and version/source information. Direct vendoring of an approved dependency is also acceptable when the rationale, source/version, integrity, notices and update procedure are recorded. Pin dependencies to immutable versions; avoid floating branches and automatic unreviewed upgrades.
 - Document how to build with pre-fetched/cached dependencies and disclose network requirements. A clean build must fail clearly if a required dependency is unavailable.
 - No dependency may reintroduce Qt transitively into the supported deliverable. No mandatory third-party library is selected by this plan.
 - Conduct provenance review of historically adapted code and data (#3) before redistribution; preserve required notices. Maintainer review is required for license choices.
@@ -65,7 +66,8 @@ The following is a dependency graph, not merely a list of suggestions. Resolve i
 | C3 | [#8](https://github.com/glencornell/target-tracker/issues/8) | Establish independent correctness assurance for offline geospatial results | #5, #7 |
 | A1 | [#9](https://github.com/glencornell/target-tracker/issues/9) | Redesign offline utilities and input/error handling | #7 |
 | T1 | [#10](https://github.com/glencornell/target-tracker/issues/10) | Expand regression coverage and close the engineering review findings | #2, #5, #6, #7, #8, #9 |
-| R1 | [#11](https://github.com/glencornell/target-tracker/issues/11) | Package the library, publish concise documentation and review release readiness | #10 |
+| F1 | [#17](https://github.com/glencornell/target-tracker/issues/17) | Restore missing civilian offline look-angle functionality and both named CLI workflows; independent numerical assurance | #4, #5, #7, #8, #9, #10 |
+| R1 | [#11](https://github.com/glencornell/target-tracker/issues/11) | Package the library, publish concise documentation and review release readiness | #10, #17 |
 
 ### Phase A — Build and scope
 
@@ -87,9 +89,23 @@ Complete #7 and demonstrate a clean Qt-free build, including public headers and 
 
 ### Phase D — Verification and packaging
 
-Complete #10 to consolidate coverage, diagnostics, tests and review-finding dispositions. Complete #11 to install/export the library, verify a clean downstream consumer, provide concise docs, and remove obsolete build artifacts after migration.
+Complete #10 to consolidate coverage, diagnostics, tests and review-finding dispositions. The technical packaging portion of #11 is implemented: install/export, clean downstream consumer verification and concise docs. #11 remains open; package mechanics do not establish that the product's intended functionality is present.
 
-**Exit gate:** maintainer reviews the complete evidence and decides whether to merge/release.
+**Exit gate:** technical verification and package mechanics pass; no release decision until Phase E is complete and the maintainer approves the release gates.
+
+### Phase E — Restore civilian offline functionality
+
+[#17](https://github.com/glencornell/target-tracker/issues/17) is a new release-blocking work package prompted by the missing capability in the Phase D foundation. Retain the existing validated geographic record and local record validator. Restore approved look-angle functionality for offline fixed-site civilian survey/observation use, with explicit units, data/reference conventions, validity and limitations. Provide the `look-angle-calculator` CLI for that fixed-site workflow and the `target-tracker` CLI for offline inspection/reporting of archived civilian observation/survey records. Define both CLI contracts anew, with explicit errors and documented examples. Live tracking, moving-target prediction, hardware integration and control are excluded.
+
+Sequence:
+
+1. Approve the intended civilian workflows, limitations and numerical acceptance contract with the maintainer and an independent qualified geospatial reviewer.
+2. Evaluate and review geospatial library candidates (or another justified approach). Use CPM.cmake preferentially or reviewed direct vendoring; pin provenance and retain license notices. No selected library is assumed.
+3. Deliver the scoped numerical functionality and both offline CLI workflows without copying legacy numerical implementation or uncertain-provenance data. Preserve the Qt-free C++23 architecture.
+4. Independently validate against traceable reference evidence not derived from the chosen implementation or the old code. Agree tolerances in advance; document applicable domain, uncertainty and any discrepancies, and require independent qualified review of the evidence. Do not equate passing CI with numerical assurance.
+5. Re-run full build/test/coverage/sanitizer/install/consumer verification, document the delivered APIs and CLI examples, and update the release checklist.
+
+**Exit gate:** all acceptance criteria in #17 are met, including recorded independent numerical review, otherwise leave #17 and #11 open. No release or merge into `main` until #11 is also approved.
 
 ## 6. Verification and definition of done
 
@@ -99,17 +115,17 @@ Complete #10 to consolidate coverage, diagnostics, tests and review-finding disp
 | Tests | CTest exercises the actual library artifact and retained utilities; deterministic test fixtures; failure output and nonzero status on failure. |
 | Diagnostics | Warning policy enforced on project-owned code; supported ASan/UBSan checks run, with failures treated as failures. |
 | Coverage | Measure baseline and report project-owned retained code, excluding vendored sources with rationale. Proposed initial target: **80% eligible line coverage**, subject to maintainer acceptance after measuring baseline. Critical public contracts require direct tests irrespective of the aggregate metric. |
-| Correctness | Documented invariants and error behavior; independent verification evidence and explicit limitations for civilian/offline geospatial functionality; no unresolved correctness blockers. |
+| Correctness | Documented invariants and error behavior; independent qualified geospatial review, traceable independent fixtures, prior agreed acceptance tolerances and explicit limitations for approved civilian/offline numerical functionality; no unresolved correctness blockers. |
 | Qt independence | Successful build/test/install/consumer check in an environment with no Qt installed; review direct/transitive link and runtime dependencies. |
 | Packaging | Clean CMake install/export and downstream consumer smoke test. No legacy API commitment. |
 | Maintainability | Concise README/quick start, architecture and contributor guidance, API docs and examples; source/data provenance and dependency decisions recorded. |
-| Release | All tracking issues dispositioned; remaining limitations documented; explicit maintainer approval prior to merge or publication. |
+| Release | #17 closed with independent numerical assurance; #11 release gates met; remaining limitations documented; explicit maintainer approval prior to default-branch merge or publication. |
 
 ## 7. Decisions and open questions
 
-Confirmed: no Qt, no backward compatibility, minimal dependencies, vendored CPM.cmake for approved third-party packages, development on `v2`.
+Confirmed: no Qt, no backward compatibility, minimal dependencies, CPM.cmake preferred for approved third-party packages (reviewed direct vendoring permitted), development on `v2`. Offline look-angle functionality and the two named CLI applications are now explicitly tracked in #17.
 
-Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; proposed 80% line coverage threshold. Additional platform support, precise compiler/CMake minima, namespace conventions, license choice, retained utilities/features and independent numerical-validity criteria remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
+Working defaults requiring review during implementation: C++23; Linux/GCC and Clang as the initial build baseline; no new compulsory third-party dependency; proposed 80% line coverage threshold. Additional platform support, license choice, detailed approved offline CLI contracts, dependency selection, reviewer identity and independent numerical acceptance criteria remain to be agreed. Do not silently assume old platform integrations or external interfaces must survive.
 
 ## 8. Working agreement
 

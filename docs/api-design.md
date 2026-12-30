@@ -6,7 +6,7 @@ Work packages [#4](https://github.com/glencornell/target-tracker/issues/4), [#5]
 
 The portable C++23 library is a data-only foundation for passive civilian/offline geographic records. CMake target: `geotracker::geotracker`. Public headers are under `include/geotracker/`; implementation is under `src/`. Tests consume the target rather than compiling the library's sources again. Application I/O (including the separate offline validator) and hardware/framework concerns are outside the library.
 
-The first public value is `geotracker::GeographicCoordinate`: a validated WGS 84 geographic record supplied by the caller. No coordinate transformation, numerical geospatial algorithm, target tracking, device integration or control functionality is implemented. Input range validation does not establish measurement accuracy, reference-frame provenance or physical suitability. Independent assurance is a separate work package (#8).
+The first public value is `geotracker::GeographicCoordinate`: a validated WGS 84 geographic record supplied by the caller. No coordinate transformation, numerical geospatial algorithm, target tracking, device integration or control functionality is implemented. Input range validation does not establish measurement accuracy, reference-frame provenance or physical suitability. Data-contract assurance is recorded in #8; future civilian offline numerical functionality and the two CLI workflows are tracked in [#17](https://github.com/glencornell/target-tracker/issues/17) with a separate independent review gate.
 
 ## Public value contract
 
@@ -30,7 +30,7 @@ The first public value is `geotracker::GeographicCoordinate`: a validated WGS 84
 - Use const-correct interfaces, scoped enums, appropriate `[[nodiscard]]`, `std::expected` for fallible value construction and `std::optional` for genuinely absent data. Do not mix failure with a plausible-looking default.
 - No framework-shaped hierarchy, manual tagged union, event runtime, or heavyweight dependency by default. Use private representation and narrowly scoped functions.
 - State units, validity, absence, lifetime and equality semantics in the public contract. Add tests for invariants and rejected input. CI warnings and sanitizers apply to project-owned code; tests must be effective in release builds.
-- For a new library dependency, follow the approved intake in the provenance inventory and vendored CPM.cmake requirement.
+- For a new library dependency, follow the updated dependency intake in the modernization plan: prefer pinned vendored CPM.cmake, or use reviewed direct vendoring.
 
 ## Legacy dispositions
 

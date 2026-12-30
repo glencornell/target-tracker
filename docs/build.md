@@ -47,7 +47,7 @@ CTest reports failures and fails when no tests are found. Sanitizers fail on fin
 
 ## Dependencies
 
-The supported library has no third-party library dependencies, requires no dependency downloads at configure time, and does not need Qt. If a future issue justifies a third-party library, vendor a pinned CPM.cmake release into `cmake/`, retain its license and provenance, pin the approved library version, and document cache/offline build requirements. Do not add CPM or another dependency merely to demonstrate a package manager.
+The supported library has no third-party library dependencies, requires no dependency downloads at configure time, and does not need Qt. If a future issue justifies a third-party library, prefer vendoring a pinned CPM.cmake release into `cmake/`; reviewed direct vendoring is permitted. Retain licenses and provenance, pin approved library versions, and document cache/offline build requirements. Do not add CPM or another dependency merely to demonstrate a package manager.
 
 ## CI
 

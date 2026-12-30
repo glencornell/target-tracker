@@ -48,7 +48,7 @@ This inventory is not an independent upstream license audit. Reuse of uncertain-
 
 ## Dependency intake
 
-Use the standard library and CTest by default. An approved third-party package must have a documented reason, supported platforms, maintenance status, compatible license review, transitive dependency inventory, immutable version/source reference, and an alternative/exit strategy. Obtain it using a pinned vendored `cmake/CPM.cmake` release including its license and provenance. Document cache and offline build instructions. Do not add any dependency solely to preserve the Qt-shaped interface.
+Use the standard library and CTest by default. An approved third-party package must have a documented reason, supported platforms, maintenance status, compatible license review, transitive dependency inventory, immutable version/source reference, and an alternative/exit strategy. Prefer obtaining it using a pinned vendored `cmake/CPM.cmake` release including its license and provenance; reviewed direct vendoring is permitted under the updated Phase E plan. Document cache and offline build instructions. Do not add any dependency solely to preserve the Qt-shaped interface.
 
 At Phase A there is no approved third-party runtime or test library, so no CPM file or external library is needed. GCC/libstdc++ or Clang/libc++ are standard-library toolchains, not project runtime-library choices managed by CPM.
 
@@ -57,5 +57,5 @@ At Phase A there is no approved third-party runtime or test library, so no CPM f
 - Establish the project license and resolve ownership/redistribution questions before a packaged release (#11).
 - If any legacy external implementation or data is proposed for reuse, require separate source/rights verification and documented owner approval before migration.
 - Require independent numerical assurance and stated limitations for retained offline functions (#8); neither provenance nor test coverage establishes accuracy.
-- Record final application/utility selection in #4 and #9. New live integration/device-control capabilities are out of scope.
+- Phase E [#17](https://github.com/glencornell/target-tracker/issues/17) records the missing civilian offline look-angle and CLI workflows; preserve the historical exclusions and require separate independent numerical evidence. New live integration/device-control capabilities are out of scope.
 
