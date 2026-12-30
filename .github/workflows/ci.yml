@@ -95,7 +95,7 @@ jobs:
         run: |
           set -o pipefail
           cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" \
-            -DMIN_LINE_PERCENT=0 -P tests/check_coverage.cmake | tee build/coverage/source-report.txt
+            -DMIN_LINE_PERCENT=80 -P tests/check_coverage.cmake | tee build/coverage/source-report.txt
 
   qt-free:
     name: Minimal Linux / no Qt

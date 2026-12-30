@@ -43,7 +43,7 @@ ctest --preset coverage
 cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" -P tests/check_coverage.cmake
 ```
 
-CTest reports failures and fails when no tests are found. Both CLI process suites have a 60-second timeout. Sanitizers fail on findings. The coverage job reports separate statistics for the library, internal parser, validator and archive inspector implementation files. Test harnesses, the toolchain probe, and headers (including standard-library code) are excluded from the metric. The public header is directly tested through compile-time and runtime contracts. The coverage job also runs `bash tests/check_coverage_policy.sh` to exercise the coverage threshold with synthetic gcov summaries, including a below-threshold failure. `MIN_LINE_PERCENT=0` remains reporting-only pending the policy decision in #25. Coverage is not correctness certification.
+CTest reports failures and fails when no tests are found. Both CLI process suites have a 60-second timeout. Sanitizers fail on findings. The coverage job reports separate statistics for the library, internal parser, validator and archive inspector implementation files. Test harnesses, the toolchain probe, and headers (including standard-library code) are excluded from the metric. The public header is directly tested through compile-time and runtime contracts. The coverage job also runs `bash tests/check_coverage_policy.sh` to exercise the coverage threshold with synthetic gcov summaries, including a below-threshold failure. CI enforces `MIN_LINE_PERCENT=80` for each retained implementation file, as approved in #25. For local informational reporting, the script defaults to 0; pass `-DMIN_LINE_PERCENT=80` to reproduce the CI gate. Coverage is not correctness certification.
 
 ## Dependencies
 
