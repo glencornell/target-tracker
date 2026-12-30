@@ -9,6 +9,9 @@ endif()
 if(NOT DEFINED MIN_LINE_PERCENT)
     set(MIN_LINE_PERCENT 0)
 endif()
+if(NOT MIN_LINE_PERCENT MATCHES "^[0-9]+([.][0-9]+)?$" OR MIN_LINE_PERCENT GREATER 100)
+    message(FATAL_ERROR "MIN_LINE_PERCENT must be a number from 0 to 100")
+endif()
 
 foreach(entry IN ITEMS
     "geotracker.dir/src/geographic_coordinate.cpp"
