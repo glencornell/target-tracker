@@ -40,10 +40,10 @@ ctest --preset sanitizers
 CXX=g++-14 cmake --preset coverage
 cmake --build --preset coverage --parallel
 ctest --preset coverage
-gcov-14 -b -c build/coverage/CMakeFiles/geotracker.dir/src/geographic_coordinate.cpp.gcno
+cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" -P tests/check_coverage.cmake
 ```
 
-CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage job reports statistics for the project-owned retained library source, not the toolchain probe or standard-library headers. Contract tests link the actual library artifact. This is baseline evidence; final coverage eligibility and gates are established in #10.
+CTest reports failures and fails when no tests are found. Sanitizers fail on findings. The coverage job reports separate statistics for the library and validator implementation files. Test harnesses, the toolchain probe, and headers (including standard-library code) are excluded from the metric. The public header is directly tested through compile-time and runtime contracts. Coverage is not correctness certification.
 
 ## Dependencies
 
@@ -51,4 +51,11 @@ The supported library has no third-party library dependencies, requires no depen
 
 ## CI
 
-The Actions workflow builds and tests Debug and Release with GCC and Clang; separate GCC jobs exercise sanitizers and coverage. A clean Ubuntu container job verifies Qt packages and legacy build files are absent, builds/tests the code, and inspects executable dependencies. Ubuntu 24.04, CMake 3.28+ and the specified compiler/library baseline are checked through the actual job commands. Neither the toolchain probe, data-contract tests nor the utility integration checks establish legacy functionality or numerical accuracy. See [data assurance](data-assurance.md) and [offline validator usage](offline-validator.md).
+The Actions workflow builds and tests Debug and Release with GCC and Clang; separate GCC jobs exercise sanitizers and coverage. A clean Ubuntu container job verifies Qt packages and legacy build files are absent, builds/tests the code, and inspects executable dependencies. Release matrix jobs install, relocate and consume the exported package with both supported toolchains. The minimal container also verifies a relocated installation from a build with tests disabled. Ubuntu 24.04, CMake 3.28+ and the specified compiler/library baseline are checked through the actual job commands. Neither the toolchain probe, data-contract tests nor the utility integration checks establish legacy functionality or numerical accuracy. See [data assurance](data-assurance.md) and [offline validator usage](offline-validator.md).
+
+
+## Install and contribute
+
+Use the `release` preset and `cmake --install build/release --prefix /path/to/staging`. Downstream projects use `find_package(geotracker CONFIG REQUIRED)` and link `geotracker::geotracker`; set `CMAKE_PREFIX_PATH` to the staging prefix. The installed command is `geotracker-validate`. Instrumented builds intentionally omit install rules.
+
+Keep examples distinct from tests. Before proposing changes, run Debug and Release tests, then the sanitizer and coverage presets using GCC. Add deterministic regression tests for changed contracts and document any new dependency or limitation.

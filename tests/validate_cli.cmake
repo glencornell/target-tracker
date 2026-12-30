@@ -66,3 +66,51 @@ check_case(trailing_comma "${trailing}" 1 "" "error: line 1: height is not a dec
 check_case(overflow "${out_of_range_number}" 1 "" "error: line 1: height is not a decimal number\n")
 
 check_case(directory_input "${empty}" 1 "" "error: cannot open input file\n" "${TEST_WORK_DIR}")
+
+# Decimal grammar and error paths, independent of the caller's locale.
+file(WRITE "${TEST_WORK_DIR}/decimal.txt" "+0.5,-.5,1e2\n-0,+0,-2.5e-1\n")
+file(WRITE "${TEST_WORK_DIR}/partial.txt" "1x,0\n")
+file(WRITE "${TEST_WORK_DIR}/space-only.txt" "0, \t\n")
+file(WRITE "${TEST_WORK_DIR}/nonfinite.txt" "0,0,NaN\n")
+file(WRITE "${TEST_WORK_DIR}/infinity.txt" "0,inf\n")
+file(WRITE "${TEST_WORK_DIR}/hexadecimal.txt" "0x1p0,0\n")
+file(WRITE "${TEST_WORK_DIR}/bad-exponent.txt" "0e,0\n")
+file(WRITE "${TEST_WORK_DIR}/internal-cr.txt" "0\r,0\n")
+string(ASCII 11 vertical_tab)
+file(WRITE "${TEST_WORK_DIR}/vertical-tab.txt" "${vertical_tab}0,0\n")
+check_case(decimal "${TEST_WORK_DIR}/decimal.txt" 0 "Validated 2 record(s).\n" "")
+check_case(partial "${TEST_WORK_DIR}/partial.txt" 1 "" "error: line 1: latitude is not a decimal number\n")
+check_case(space_only "${TEST_WORK_DIR}/space-only.txt" 1 "" "error: line 1: longitude is not a decimal number\n")
+check_case(nonfinite "${TEST_WORK_DIR}/nonfinite.txt" 1 "" "error: line 1: height is not a decimal number\n")
+check_case(infinity "${TEST_WORK_DIR}/infinity.txt" 1 "" "error: line 1: longitude is not a decimal number\n")
+check_case(hexadecimal "${TEST_WORK_DIR}/hexadecimal.txt" 1 "" "error: line 1: latitude is not a decimal number\n")
+check_case(bad_exponent "${TEST_WORK_DIR}/bad-exponent.txt" 1 "" "error: line 1: latitude is not a decimal number\n")
+check_case(internal_cr "${TEST_WORK_DIR}/internal-cr.txt" 1 "" "error: line 1: latitude is not a decimal number\n")
+check_case(vertical_tab "${TEST_WORK_DIR}/vertical-tab.txt" 1 "" "error: line 1: latitude is not a decimal number\n")
+execute_process(COMMAND "${VALIDATOR}" ""
+    INPUT_FILE "${empty}" RESULT_VARIABLE actual_code
+    OUTPUT_VARIABLE actual_output ERROR_VARIABLE actual_error)
+if(NOT "${actual_code}" STREQUAL "2" OR
+   NOT "${actual_output}" STREQUAL "" OR NOT "${actual_error}" STREQUAL "${usage}")
+    message(FATAL_ERROR "empty argument: exit ${actual_code}, stderr=${actual_error}")
+endif()
+
+# Linux /dev/full is a deterministic way to exercise a write/flush failure.
+if(EXISTS "/dev/full")
+    foreach(mode IN ITEMS validate help)
+        set(args)
+        if(mode STREQUAL "help")
+            set(args --help)
+        endif()
+        execute_process(
+            COMMAND "${VALIDATOR}" ${args}
+            INPUT_FILE "${valid}"
+            OUTPUT_FILE /dev/full
+            ERROR_VARIABLE actual_error
+            RESULT_VARIABLE actual_code)
+        if(NOT "${actual_code}" STREQUAL "1" OR
+           NOT "${actual_error}" STREQUAL "error: output write failed\n")
+            message(FATAL_ERROR "${mode} output failure: exit ${actual_code}, stderr=${actual_error}")
+        endif()
+    endforeach()
+endif()

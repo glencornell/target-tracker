@@ -138,6 +138,16 @@ auto value_semantics(TestContext& context) -> void
 
     const auto moved = std::move(copy);
     context.check(moved == *other, "move construction preserves destination value");
+
+    const auto elevated = GeographicCoordinate::create(0.0, 0.0, 1.0);
+    context.check(elevated && *elevated != *with_height, "present heights compare by value");
+    const auto another = GeographicCoordinate::create(0.0, -0.0);
+    context.check(another && *first == *same && *same == *another && *first == *another,
+                  "equality is transitive");
+    auto assigned = *with_height;
+    auto source = *other_longitude;
+    assigned = std::move(source);
+    context.check(assigned == *other_longitude, "move assignment preserves destination value");
 }
 
 auto lifetime(TestContext& context) -> void

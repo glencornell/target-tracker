@@ -1,5 +1,7 @@
 # Phase B review dispositions
 
+For the final consolidated Phase D review, see [engineering review dispositions](review-dispositions.md).
+
 These are engineering dispositions for the **supported Qt-free code**, not claims that the historical source has been corrected in place.
 
 | Review concern | Disposition | Evidence |
