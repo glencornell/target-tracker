@@ -58,8 +58,7 @@ set_target_properties(target_tracker_toolchain_probe PROPERTIES
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
-# The supported library contains data/value contracts only. Historical Qt sources
-# remain excluded from its public include paths and compilation.
+# The supported library contains portable data/value contracts only.
 add_library(geotracker STATIC src/geographic_coordinate.cpp)
 add_library(geotracker::geotracker ALIAS geotracker)
 target_include_directories(geotracker PUBLIC
@@ -68,6 +67,15 @@ target_include_directories(geotracker PUBLIC
 target_compile_features(geotracker PUBLIC cxx_std_23)
 target_link_libraries(geotracker PRIVATE target_tracker_project_options)
 set_target_properties(geotracker PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED YES
+    CXX_EXTENSIONS NO)
+
+add_executable(geotracker_validate apps/geotracker_validate.cpp)
+target_link_libraries(geotracker_validate PRIVATE
+    geotracker::geotracker target_tracker_project_options)
+set_target_properties(geotracker_validate PROPERTIES
+    OUTPUT_NAME geotracker-validate
     CXX_STANDARD 23
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
@@ -92,6 +100,11 @@ if(BUILD_TESTING)
         CXX_STANDARD_REQUIRED YES
         CXX_EXTENSIONS NO)
     add_test(NAME geographic_coordinate_contract COMMAND geotracker_value_tests)
+    add_test(NAME offline_validator_contract COMMAND
+        ${CMAKE_COMMAND}
+        -DVALIDATOR=$<TARGET_FILE:geotracker_validate>
+        -DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/validator-test-data
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/validate_cli.cmake)
 endif()
 
-message(STATUS "Building the Qt-free data-only library and toolchain probe; legacy code is excluded")
+message(STATUS "Building the portable data-only library, offline validator and toolchain probe")
