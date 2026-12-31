@@ -14,7 +14,7 @@ file(WRITE "${invalid}" "0,NaN\n")
 file(WRITE "${empty}" "")
 file(REMOVE "${absent}")
 
-set(usage "Usage: target-tracker FILE\nInspect an archived geographic record file; report aggregate data quality only.\n")
+set(usage "Usage: target-tracker FILE\nInspect an archived geographic record file; report aggregate data quality only.\n       target-tracker --live [--max-age-ms N] [--show-positions]\n")
 
 function(check_case name code output error)
     execute_process(COMMAND "${ARCHIVE_TOOL}" ${ARGN}

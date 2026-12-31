@@ -1,6 +1,6 @@
 # target-tracker
 
-Qt-free C++23 library for WGS 84 coordinates and fixed-site look angles. The [calculator](docs/look-angle.md) reports azimuth, elevation and straight-line range. The separate [archive inspector](docs/archive-inspector.md) reports record quality. Neither command operates hardware or follows live position streams.
+Qt-free C++23 library for WGS 84 coordinates and look angles. Use [target-tracker --live](docs/live-gps.md) to recalculate azimuth, elevation and slant range whenever either GPS source reports a position. For fixed sites use [look-angle-calculator](docs/look-angle.md). Use [target-tracker FILE](docs/archive-inspector.md) to check archived records.
 
 ## Build and test
 
@@ -11,6 +11,8 @@ cmake --preset debug
 cmake --build --preset debug --parallel
 ctest --preset debug
 ./build/debug/look-angle-calculator 10,179.999,10 10,-179.999,20
+t=$(date +%s%3N)
+printf 'observer,%s,0,0,0\ntarget,%s,0,0,10\nobserver,%s,0,0,20\n' "$t" "$t" "$t" | ./build/debug/target-tracker --live
 ```
 
 ## Consume the library

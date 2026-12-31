@@ -1,3 +1,4 @@
+#include "live.hpp"
 #include "record_parser.hpp"
 
 #include <cstddef>
@@ -12,7 +13,7 @@ namespace {
 
 constexpr std::string_view usage =
     "Usage: target-tracker FILE\n"
-    "Inspect an archived geographic record file; report aggregate data quality only.\n";
+    "Inspect an archived geographic record file; report aggregate data quality only.\n       target-tracker --live [--max-age-ms N] [--show-positions]\n";
 
 struct ArchiveSummary final {
     std::size_t records{};
@@ -84,6 +85,9 @@ auto inspect(std::istream& input, std::ostream& output, std::ostream& errors) ->
 
 auto main(int argc, char* argv[]) -> int
 {
+    if (argc >= 2 && std::string_view{argv[1]} == "--live") {
+        return run_live(argc, argv);
+    }
     if (argc != 2) {
         std::cerr << usage;
         return 2;

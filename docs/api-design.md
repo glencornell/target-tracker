@@ -8,7 +8,7 @@ The portable C++23 library supports geographic records and [fixed-site look angl
 
 The first public value is `geotracker::GeographicCoordinate`: a validated WGS 84 geographic record supplied by the caller. The look-angle function uses PROJ privately. The coordinate factory checks representation and range. Callers remain responsible for reference-frame provenance and measurement quality. See [data assurance](data-assurance.md) and [numerical evidence](phase-e-review-packet.md).
 
-Phase F [#19](https://github.com/glencornell/target-tracker/issues/19)–[#21](https://github.com/glencornell/target-tracker/issues/21) plans a separate passive civilian GPS reporting utility, independent of Phase E's offline numerical functionality. Its reporting and data-quality contracts must be reviewed before implementation; no live relative-angle output, extrapolation, fusion or control is included.
+[GpsTracker](live-gps.md) stores the last accepted report per source and delegates each usable pair to `look_angle`. The application owns parsing, clocks and output. Callers serialize updates to each tracker.
 
 ## Public value contract
 

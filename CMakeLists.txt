@@ -61,7 +61,7 @@ set_target_properties(target_tracker_toolchain_probe PROPERTIES
     CXX_EXTENSIONS NO)
 
 find_package(PROJ 9 CONFIG REQUIRED)
-add_library(geotracker STATIC src/geographic_coordinate.cpp src/look_angle.cpp)
+add_library(geotracker STATIC src/geographic_coordinate.cpp src/look_angle.cpp src/gps_tracker.cpp)
 target_link_libraries(geotracker PRIVATE PROJ::proj)
 add_library(geotracker::geotracker ALIAS geotracker)
 target_include_directories(geotracker PUBLIC
@@ -92,7 +92,7 @@ set_target_properties(geotracker_validate PROPERTIES
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
-add_executable(target_tracker_cli apps/target_tracker.cpp)
+add_executable(target_tracker_cli apps/target_tracker.cpp apps/live.cpp)
 target_link_libraries(target_tracker_cli PRIVATE
     geotracker_record_parser geotracker::geotracker target_tracker_project_options)
 set_target_properties(target_tracker_cli PROPERTIES
@@ -128,6 +128,14 @@ if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
 endif()
 
 if(BUILD_TESTING)
+    add_executable(gps_tracker_tests tests/gps_tracker_tests.cpp)
+    target_link_libraries(gps_tracker_tests PRIVATE geotracker::geotracker target_tracker_project_options)
+    set_target_properties(gps_tracker_tests PROPERTIES CXX_EXTENSIONS NO)
+    add_test(NAME gps_tracker_contract COMMAND gps_tracker_tests)
+    add_test(NAME gps_live_cli COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/live_cli.sh
+        $<TARGET_FILE:target_tracker_cli>)
+    set_tests_properties(gps_live_cli PROPERTIES TIMEOUT 60)
+
     add_executable(look_angle_tests tests/look_angle_tests.cpp)
     target_link_libraries(look_angle_tests PRIVATE geotracker::geotracker target_tracker_project_options)
     set_target_properties(look_angle_tests PROPERTIES CXX_EXTENSIONS NO)

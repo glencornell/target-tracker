@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <expected>
 #include <iosfwd>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -22,6 +23,8 @@ enum class ReadStatus {
 
 // A record is at most max_record_bytes bytes excluding LF; a CR counts.
 [[nodiscard]] auto read_record(std::istream& input, std::string& record) -> ReadStatus;
+
+[[nodiscard]] auto parse_decimal(std::string_view field) -> std::optional<double>;
 
 // Internal application-only parser; the validated value contract lives in the library.
 [[nodiscard]] auto parse_record(std::string_view record)
