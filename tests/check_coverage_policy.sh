@@ -23,7 +23,8 @@ chmod +x "$work/gcov"
 # Isolated fixture: enrollment must match retained production sources.
 source_dir="$work/source"
 mkdir -p "$source_dir/src" "$source_dir/apps" "$source_dir/tests" "$source_dir/cmake"
-touch "$source_dir/src/geographic_coordinate.cpp" \
+touch "$source_dir/src/look_angle.cpp" "$source_dir/apps/look_angle_calculator.cpp" \
+    "$source_dir/src/geographic_coordinate.cpp" \
     "$source_dir/apps/geotracker_validate.cpp" \
     "$source_dir/apps/record_parser.cpp" \
     "$source_dir/apps/target_tracker.cpp" \

@@ -41,6 +41,8 @@ jobs:
         run: |
           cmake --version
           "$CXX" --version
+      - name: Install PROJ
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libproj-dev
       - name: Configure
         run: cmake --preset "${{ matrix.preset }}"
       - name: Build
@@ -61,6 +63,7 @@ jobs:
           printf '0,0\n' | "$relocated/bin/geotracker-validate"
           printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
           "$relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
+          "$relocated/bin/look-angle-calculator" 0,0,0 0,0,10
           cmake -S examples -B "$RUNNER_TEMP/geotracker-example" \
             -DCMAKE_PREFIX_PATH="$relocated"
           cmake --build "$RUNNER_TEMP/geotracker-example" --parallel
@@ -81,6 +84,8 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Install PROJ
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libproj-dev
       - name: Configure
         run: cmake --preset "${{ matrix.preset }}"
       - name: Build
@@ -97,6 +102,23 @@ jobs:
           cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" \
             -DMIN_LINE_PERCENT=80 -P tests/check_coverage.cmake | tee build/coverage/source-report.txt
 
+  proj-bootstrap:
+    name: Configure pinned PROJ with CPM
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends sqlite3 libsqlite3-dev
+      - name: Configure pinned source and repeat with local checkout
+        run: |
+          cmake -S cmake/proj -B build/deps -DCPM_SOURCE_CACHE="$PWD/build/cache"
+          checkout="$(find "$PWD/build/cache" -name .git -type d -print -quit)"
+          test -n "$checkout"
+          src="$(dirname "$checkout")"
+          test "$(git -C "$src" rev-parse HEAD)" = "41f79ccfe107d3951dac6826f289b55d17cc3b81"
+          cmake -S cmake/proj -B build/offline -DCPM_PROJ_SOURCE="$src" -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+
   qt-free:
     name: Minimal Linux / no Qt
     runs-on: ubuntu-24.04
@@ -111,7 +133,7 @@ jobs:
       - name: Install minimal build tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates git g++-14 cmake make binutils
+          apt-get install -y --no-install-recommends ca-certificates git g++-14 cmake make binutils libproj-dev
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -138,7 +160,7 @@ jobs:
         run: ctest --preset debug
       - name: Inspect built artifact dependencies
         run: |
-          for executable in build/debug/geotracker-validate build/debug/target-tracker build/debug/geotracker_value_tests build/debug/target_tracker_toolchain_probe; do
+          for executable in build/debug/look-angle-calculator build/debug/geotracker-validate build/debug/target-tracker build/debug/geotracker_value_tests build/debug/target_tracker_toolchain_probe; do
             echo "Dependencies: $executable"
             dependencies="$(ldd "$executable")"
             printf '%s\n' "$dependencies"
@@ -163,7 +185,8 @@ jobs:
           printf '0,0\n' | "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate"
           printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
           "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
-          for executable in build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate" "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker"; do
+          "$RUNNER_TEMP/geotracker-relocated/bin/look-angle-calculator" 0,0,0 0,0,10
+          for executable in "$RUNNER_TEMP/geotracker-relocated/bin/look-angle-calculator" build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate" "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker"; do
             dependencies="$(ldd "$executable")"
             printf '%s\n' "$dependencies"
             if printf '%s\n' "$dependencies" | grep -Ei '(libQt|not found)'; then

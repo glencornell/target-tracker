@@ -1,20 +1,17 @@
 # target-tracker
 
-A Qt-free C++23 library for validated geographic data records, with a separate offline local-record validator and archive data-quality inspector. The library stores caller-supplied WGS 84 geographic records; it does not calculate positions or directions, establish measurement accuracy, track moving objects or control hardware.
-
-**Modernization status:** the numerical look-angle calculator is not yet restored. The initial `target-tracker` archive inspection workflow reports data quality only; it is not equivalent to the historical tracking application. See [#17](https://github.com/glencornell/target-tracker/issues/17) and the [modernization plan](docs/modernization-plan.md). Phase F separately tracks passive civilian GPS reporting at received-report cadence in [#19](https://github.com/glencornell/target-tracker/issues/19), [#20](https://github.com/glencornell/target-tracker/issues/20) and [#21](https://github.com/glencornell/target-tracker/issues/21). Release readiness remains blocked pending independent numerical and reporting verification; no live look-angle or hardware-control functionality is planned.
+Qt-free C++23 library for WGS 84 coordinates and fixed-site look angles. The [calculator](docs/look-angle.md) reports azimuth, elevation and straight-line range. The separate [archive inspector](docs/archive-inspector.md) reports record quality. Neither command operates hardware or follows live position streams.
 
 ## Build and test
 
-Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library.
+Use Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library, and PROJ 9 development files. See [PROJ installation and pinned CPM build](docs/proj.md).
 
 ```sh
 cmake --preset debug
 cmake --build --preset debug --parallel
 ctest --preset debug
+./build/debug/look-angle-calculator 10,179.999,10 10,-179.999,20
 ```
-
-Use `release` for Release builds. No additional project library dependencies or dependency downloads are required.
 
 ## Consume the library
 
@@ -32,6 +29,9 @@ cmake --build build/example
 Downstream CMake projects use `find_package(geotracker CONFIG REQUIRED)` and link `geotracker::geotracker`, which propagates the C++23 requirement. See [the example](examples/coordinate.cpp).
 
 ## Documentation
+
+- [Look-angle API, CLI and limitations](docs/look-angle.md)
+- [PROJ dependency and offline builds](docs/proj.md)
 
 - [API and architecture](docs/api-design.md)
 - [Build, tests and contributor commands](docs/build.md)

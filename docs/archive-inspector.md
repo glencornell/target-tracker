@@ -27,4 +27,4 @@ A record has a maximum of 4096 input bytes excluding LF (a terminal CR counts). 
 
 One explicit, completed local regular file that remains unchanged during processing is required. The pre-open pathname check does not guarantee file stability or completion. Standard input, multiple files and live reporting are not supported. The caller is responsible for source authorization, reference convention, provenance and measurement quality. The shared parser validates represented finite C++ `double` values rather than exact decimal numbers; conversion may round. Valid records are not necessarily accurate measurements.
 
-The numerical calculator is separately blocked on [independent review](phase-e-review-packet.md). This CLI satisfies only the initial non-numerical archive inspection portion of [#17](https://github.com/glencornell/target-tracker/issues/17).
+Use the separate [look-angle calculator](look-angle.md) for a pair of fixed sites.
