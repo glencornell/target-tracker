@@ -20,6 +20,21 @@ auto look_angle(const GeographicCoordinate& observer, const GeographicCoordinate
         return std::unexpected{LookAngleError::unsupported_height};
     }
 
+    // Along one ellipsoid normal the signed height difference is exact
+    // geometry. Subtracting two Earth-centred positions loses precision here.
+    constexpr double resolution = 1e-6;
+    const auto latitude = observer.latitude_degrees();
+    const auto longitude = observer.longitude_degrees();
+    if (latitude == site.latitude_degrees() &&
+        (longitude == site.longitude_degrees() || std::abs(latitude) == 90.0 ||
+         (std::abs(longitude) == 180.0 && std::abs(site.longitude_degrees()) == 180.0))) {
+        const double delta = *h1 - *h0;
+        if (std::abs(delta) <= resolution) {
+            return std::unexpected{LookAngleError::coincident};
+        }
+        return LookAngle{std::nullopt, std::copysign(90.0, delta), std::abs(delta)};
+    }
+
     // No shared state, grid downloads, CRS database selection or axis guessing.
     using Context = std::unique_ptr<PJ_CONTEXT, decltype(&proj_context_destroy)>;
     using Operation = std::unique_ptr<PJ, decltype(&proj_destroy)>;
@@ -51,7 +66,6 @@ auto look_angle(const GeographicCoordinate& observer, const GeographicCoordinate
     }
 
     // Suppress directions dominated by Earth-centred subtraction roundoff.
-    constexpr double resolution = 1e-6;
     if (range <= resolution) {
         return std::unexpected{LookAngleError::coincident};
     }

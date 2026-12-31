@@ -27,6 +27,11 @@ auto main(int argc, char** argv) -> int
         std::cerr << usage;
         return 2;
     }
+    if (std::string_view{argv[1]}.size() > geotracker::offline::max_record_bytes ||
+        std::string_view{argv[2]}.size() > geotracker::offline::max_record_bytes) {
+        std::cerr << "error: record exceeds 4096 bytes\n";
+        return 1;
+    }
     const auto observer = geotracker::offline::parse_record(argv[1]);
     const auto site = geotracker::offline::parse_record(argv[2]);
     if (!observer || !site) {

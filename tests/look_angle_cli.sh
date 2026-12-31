@@ -11,6 +11,11 @@ failure() {
 }
 failure 2
 failure 2 0,0,0
+failure 1 0,0,0 0,0,1e-6
+printf -v boundary '%04092d,0,0' 0
+"$exe" "$boundary" 0,0,1 >"$work/boundary"
+failure 1 "0$boundary" 0,0,1
+failure 1 0,0,1 "0$boundary"
 failure 1 bad 0,0,0
 failure 1 0,0,0 91,0,0
 failure 1 0,0 0,1,0

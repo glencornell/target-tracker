@@ -1,6 +1,6 @@
 # target-tracker
 
-`geotracker` is a C++23 geospatial library for civilian observation and surveying. It provides validated WGS 84 coordinates, PROJ-backed look-angle calculations and GPS report handling. Accompanying command-line tools calculate fixed-site geometry, validate records and inspect archives.
+`geotracker` is a C++23 geospatial library for civilian observation and surveying. It provides validated WGS 84 coordinates, PROJ-backed look-angle calculations and GPS report handling. Accompanying command-line tools recalculate look angles on [live GPS reports](docs/live-gps.md), calculate fixed-site geometry, validate records and inspect archives.
 
 ## Use in your project
 

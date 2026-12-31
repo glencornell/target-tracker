@@ -2,9 +2,9 @@ name: C++23 library CI
 
 on:
   pull_request:
-    branches: [v2]
+    branches: [main, v2]
   push:
-    branches: [v2]
+    branches: [main, v2]
 
 permissions:
   contents: read
@@ -134,6 +134,7 @@ jobs:
     steps:
       - name: Install minimal build tools
         run: |
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/80-ci-retries
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates git g++-14 cmake make binutils libproj-dev
       - uses: actions/checkout@v6

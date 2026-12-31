@@ -57,6 +57,14 @@ auto main() -> int
     CHECK(look_angle(b,a).value().elevation_degrees == -90);
     CHECK(!look_angle(point(90,10,0),a).value().azimuth_degrees);
     CHECK(!look_angle(a,point(0,180,0)).value().azimuth_degrees);
+    CHECK(look_angle(a, point(0,0,1e-6)) == std::unexpected{LookAngleError::coincident});
+    CHECK(look_angle(point(35,-180,0), point(35,180,-1e-6)) ==
+          std::unexpected{LookAngleError::coincident});
+    const double above = std::nextafter(1e-6, 1.0);
+    const auto tiny = look_angle(point(45,20,0), point(45,20,above)).value();
+    CHECK(tiny.slant_range_meters == above && tiny.elevation_degrees == 90 && !tiny.azimuth_degrees);
+    const auto polar = look_angle(point(-90,45,0), point(-90,-30,-above)).value();
+    CHECK(!polar.azimuth_degrees && polar.elevation_degrees == -90 && polar.slant_range_meters == above);
     CHECK(look_angle(a,a) == std::unexpected{LookAngleError::coincident});
     CHECK(look_angle(point(0,-180,0),point(0,180,0)) == std::unexpected{LookAngleError::coincident});
     CHECK(look_angle(a,point(0,0,0.0000005)) == std::unexpected{LookAngleError::coincident});
