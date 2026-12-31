@@ -17,8 +17,10 @@ send "observer,$t,0,0,0,0" waiting
 [[ $line == *"interval_ms=unknown accuracy_m=0"* ]]
 send "target,$t,0,0,10" ready
 [[ $line == *"interval_ms=unknown accuracy_m=unknown"*'azimuth_deg=undefined elevation_deg=90 slant_range_m=10' ]]
+sleep 0.1
 send "observer,$t,0,0,20" ready
-[[ $line == *'elevation_deg=-90 slant_range_m=10' && $line =~ interval_ms=[0-9]+ ]]
+[[ $line == *'elevation_deg=-90 slant_range_m=10' && $line =~ interval_ms=([0-9]+) ]]
+(( BASH_REMATCH[1] >= 90 ))
 send "target,$t,0,0,50" ready
 [[ $line == *'elevation_deg=90 slant_range_m=30' ]]
 send "target,$t,0,0,50" ready

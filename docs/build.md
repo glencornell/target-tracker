@@ -4,7 +4,7 @@
 
 Install [PROJ 9](proj.md) first. Linux is the initial supported environment. Use CMake 3.28 or later, Make, and GCC 14 (GNU standard library) or Clang 18 with a compatible C++23 standard library. On Ubuntu 24.04 the CI Clang configuration uses libc++ 18 and libc++abi 18 development packages. The compiler probe requires C++23 language mode, `std::expected` and `std::to_underlying`; unsupported compiler/library combinations fail compilation.
 
-The supported build produces the static `geotracker` survey library (CMake alias `geotracker::geotracker`), the `look-angle-calculator`, `geotracker-validate` and `target-tracker` offline commands, and a separate non-installed toolchain probe. With testing enabled, a standalone consumer-header compile check, a library-linked contract test and utility integration tests are included. The historical Qt/qmake code has been removed from the active tree; no old numerical or application behavior is claimed validated.
+The supported build produces the static `geotracker` survey library (CMake alias `geotracker::geotracker`), the `look-angle-calculator`, `geotracker-validate`, `look-angle-calculator` and `target-tracker` (archive and [live GPS](live-gps.md) modes) offline commands, and a separate non-installed toolchain probe. With testing enabled, a standalone consumer-header compile check, a library-linked contract test and utility integration tests are included. The historical Qt/qmake code has been removed from the active tree; no old numerical or application behavior is claimed validated.
 
 ## Commands
 

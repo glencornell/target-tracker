@@ -1,8 +1,8 @@
 # Release readiness
 
-The Qt-free C++23 package includes the fixed-site look-angle API, calculator, validator and archive inspector. No legacy compatibility is promised.
+The Qt-free C++23 package includes the [live GPS tracker](live-gps.md), fixed-site look-angle API, calculator, validator and archive inspector. No legacy compatibility is promised.
 
-**Release blockers:** [#17](https://github.com/glencornell/target-tracker/issues/17) must be completed before #11 can close. See the [independent numerical comparisons](phase-e-review-packet.md) and [PROJ intake](proj.md). Phase F [#19](https://github.com/glencornell/target-tracker/issues/19), [#20](https://github.com/glencornell/target-tracker/issues/20) and [#21](https://github.com/glencornell/target-tracker/issues/21) additionally require the separately reviewed passive civilian GPS reporting workflow and verification. No release is authorized on the Phase E evidence alone.
+Review #17 [numerical comparisons](phase-e-review-packet.md), [PROJ intake](proj.md) and [Phase F verification](https://github.com/glencornell/target-tracker/issues/21) before closing #11.
 
 ## Technical gates
 
@@ -15,7 +15,7 @@ The Qt-free C++23 package includes the fixed-site look-angle API, calculator, va
 - Complete #17: approved offline civilian use case, independently reviewed numerical functionality, both named CLI applications within the documented scope, dependency decision and provenance, regression tests and full install/consumer evidence. See the Phase E review for scope and limitations.
 - Dependency intake for Phase E: prefer pinned vendored CPM.cmake, or reviewed direct vendoring; verify licenses, provenance, transitive dependencies and offline builds. Repeat Qt-free checks for the expanded delivery.
 
-- Complete Phase F #19, #20, #21: approve the civilian GPS reporting scope, source and privacy requirements, deliver individual-source reporting/recording, and document independently reviewed data fidelity, reporting cadence and limitations. No live relative-angle capability, position estimation/fusion or control readiness is claimed.
+- Confirm #19–#21 closed after independent review of GPS report quality, privacy, freshness and real-time calculations on every usable observer or target update.
 
 ## Maintainer gates
 

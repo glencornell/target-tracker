@@ -18,4 +18,4 @@ Test inputs are synthetic boundary and value-contract checks derived from publis
 
 ## Dispositions and limitations
 
-The historical implementation was retired. Issue #8 was accepted for data validity only. Its checks establish neither measurement quality nor numerical accuracy. The [Phase E review](phase-e-review-packet.md) covers the new fixed-site operation. The archive inspector reports only aggregate data quality. Phase F reporting and any future operations require their own evidence.
+The historical implementation was retired. Issue #8 was accepted for data validity only. Its checks establish neither measurement quality nor numerical accuracy. The [Phase E review](phase-e-review-packet.md) covers the new fixed-site operation. The archive inspector reports only aggregate data quality. [Phase F](live-gps.md) checks report pairing, freshness and event-driven results separately.

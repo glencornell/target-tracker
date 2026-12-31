@@ -25,6 +25,6 @@ A record has a maximum of 4096 input bytes excluding LF (a terminal CR counts). 
 | 1 | A record is invalid, file unavailable/unreadable/empty, read or output error. |
 | 2 | Invalid command syntax. |
 
-One explicit, completed local regular file that remains unchanged during processing is required. The pre-open pathname check does not guarantee file stability or completion. Standard input, multiple files and live reporting are not supported. The caller is responsible for source authorization, reference convention, provenance and measurement quality. The shared parser validates represented finite C++ `double` values rather than exact decimal numbers; conversion may round. Valid records are not necessarily accurate measurements.
+One explicit, completed local regular file that remains unchanged during processing is required. The pre-open pathname check does not guarantee file stability or completion. File mode rejects stdin and multiple files. Use [target-tracker --live](live-gps.md) for GPS streams. The caller is responsible for source authorization, reference convention, provenance and measurement quality. The shared parser validates represented finite C++ `double` values rather than exact decimal numbers; conversion may round. Valid records are not necessarily accurate measurements.
 
 Use the separate [look-angle calculator](look-angle.md) for a pair of fixed sites.
