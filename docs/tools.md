@@ -9,6 +9,6 @@ The [installation](build.md#install-and-use) includes three executables:
 | [look-angle-calculator](look-angle.md) | Calculate fixed-site geometry |
 | [target-tracker --live](live-gps.md) | Accept GPS reports |
 
-Use `--help` for command syntax. Run executables from the installation's `bin/` or `build/debug/`.
+Use each executable's top-level `--help` for syntax. Invoke it by path from the installation's `bin/` or `build/debug/`, or add that directory to your `PATH`.
 
 Use synthetic or authorized records only.

@@ -6,15 +6,16 @@ Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library, an
 
 ## Build from source
 
-From the repository root:
+Select a toolchain for all configurations, including downstream examples. From the repository root:
 
 ```sh
-CXX=g++-14 cmake --preset debug
+export CXX=g++-14
+cmake --preset debug
 cmake --build --preset debug --parallel
 ctest --preset debug
 ```
 
-Use `release` for an optimized build. Build directories are `build/<preset>`. Configure with `--fresh` when switching compilers. For Clang use `CXX=clang++-18 CXXFLAGS=-stdlib=libc++`.
+Use `release` for an optimized build. Build directories are `build/<preset>`. For Clang, use `export CXX=clang++-18 CXXFLAGS=-stdlib=libc++` instead. Configure each affected build directory with `--fresh` when switching compilers or standard libraries.
 
 ## Install and use
 
@@ -31,7 +32,7 @@ find_package(geotracker CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE geotracker::geotracker)
 ```
 
-Configure your project with `-DCMAKE_PREFIX_PATH=/path/to/install`. The exported target propagates the C++23 requirement; PROJ 9 must also be discoverable.
+Configure your project with `-DCMAKE_PREFIX_PATH=/path/to/install`. The exported target propagates the C++23 requirement; PROJ 9 must also be discoverable. Use a compiler and standard library ABI compatible with the installed library; the example below uses the same selected toolchain.
 
 To build the [standalone example](../examples/coordinate.cpp):
 
