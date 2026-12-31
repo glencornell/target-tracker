@@ -22,7 +22,12 @@ grep -q Usage "$work/help"
 "$exe" 0,0,0 0,90,0 >"$work/result"
 grep -qx 'azimuth_deg=90' "$work/result"
 if [[ -e /dev/full ]]; then
-    status=0
-    "$exe" 0,0,0 0,0,10 >/dev/full || status=$?
-    [[ "$status" == 1 ]]
+    check_write_error() {
+        local status=0
+        "$exe" "$@" >/dev/full 2>"$work/err" || status=$?
+        [[ "$status" == 1 ]]
+        grep -qx 'error: output write failed' "$work/err"
+    }
+    check_write_error 0,0,0 0,0,10
+    check_write_error --help
 fi

@@ -1,41 +1,24 @@
-# Phase E: independent numerical-review packet
+# Phase E numerical review
 
-Tracking issue: [#17](https://github.com/glencornell/target-tracker/issues/17). Status: **pending independent review; no numerical functionality approved or implemented**.
+[Issue #17](https://github.com/glencornell/target-tracker/issues/17) covers the [offline fixed-site calculator](look-angle.md) and separate [archive inspector](archive-inspector.md). The maintainer confirmed civilian use. The numerical scope is the geometric straight chord between two explicit WGS 84 sites with supplied ellipsoidal heights. No platform motion, tracking, control, terrain or propagation model is included.
 
-The maintainer has confirmed civilian-only intent. No separate written civilian-use attestation, identity document or certification is required. This packet concerns technical evidence, not proof of intent, a numerical specification or professional certification. The existing data-contract assessment in #8 was accepted for data validity only.
+## Evidence and method
 
-## Intended civilian scope
+A separate AI reviewer generated the [reference calculations](../tests/reference.py) independently before examining the production source. The script evaluates the WGS 84 ellipsoid directly at 80 decimal digits with mpmath 1.3.0, projects the chord onto an orthonormal local basis and checks agreement between the Cartesian and local vector lengths. It calls neither PROJ nor the retired implementation. Run `python3 tests/reference.py` to regenerate the constants. The normal [C++ tests](../tests/look_angle_tests.cpp) use checked-in values and need no Python installation.
 
-- Offline fixed-site surveying and passive observation of surveyed stationary locations, using locally supplied non-sensitive data.
-- A standalone offline calculator for the approved look-angle workflow. The technical result conventions, supported domain, limitations, error behavior and validation criteria must be defined and independently reviewed before numerical acceptance.
-- A separate archive inspection CLI that reports aggregate data quality for a finite local file without producing directional results. This non-numerical component does not establish measurement accuracy.
-- Exclusions: live relative-angle output, paired real-time positions, moving-object tracking/prediction, device integration, automatic following or control. Phase F's passive civilian GPS reporting is a separate work package.
+The first input pair comes from the [PROJ topocentric worked example](https://proj.org/en/stable/operations/conversions/topocentric.html). Only the published input values are used. The oracle evaluates WGS 84 explicitly, independent of the example's default ellipsoid. The other three pairs are synthetic, chosen to cover the antimeridian, southern hemisphere and near-polar geometry. All expected values were calculated for this project. No legacy survey logs or third-party output tables were imported.
 
-## Review questions and requested evidence
+| Case | Azimuth (°) | Elevation (°) | Slant range (m) |
+|---|---:|---:|---:|
+| Mid-latitude | 235.760962396039 | −1.057441258882 | 228676.249559830 |
+| Antimeridian | 89.999826351822 | 2.610120022635 | 219.507145095574 |
+| Southern hemisphere | 121.201451713477 | −0.363476941087 | 21449.09909507776 |
+| Near pole | 45.000000436332 | −0.007071067794 | 1579.59139909775 |
 
-| Item | Reviewer response required |
-|---|---|
-| Use case and scope | Confirm the stated fixed-site civilian use case, intended inputs/outputs and limitations; identify any unsupported use. |
-| Data representation | Confirm the applicable reference conventions and units, treatment of absent height, provenance requirements and supported domain. Existing WGS 84 data validation alone is not evidence of numerical accuracy. |
-| Numerical acceptance | Review the result contract, error/uncertainty limitations, acceptance criteria and appropriate tolerances before numerical acceptance. |
-| Independent reference evidence | Identify independently sourced reference material, fixture provenance and redistribution rights; agree the verification method, reference-data coverage and discrepancy disposition. Do not use the legacy implementation or the proposed dependency as its own oracle. |
-| Dependency review | Review suitability for this particular civilian use case, independent correctness evidence, footprint, maintainability, licensing and reproducibility. No dependency is yet selected. |
-| Final evidence | Review the delivered functionality, documentation, actual independent comparisons, unresolved limitations and any discrepancies. Record the technical review disposition and supporting evidence. |
+The reviewer agreed the test limits before comparison. For these four cases require absolute errors at most 10⁻⁷ degrees per angle (circular difference for azimuth) and 10⁻⁵ m for range. These bounds allow double-precision subtraction and rounding of Earth-scale coordinates while detecting axis, sign, unit and datum mistakes. Analytic quarter-equator checks and vertical, coincident, wrapped-longitude, antipodal, exact-pole, missing-height and height-domain tests exercise separate contracts. Numerical tolerances for well-conditioned fixtures do not bound physical errors, nearly singular observations or all possible inputs.
 
-## AI software peer-review record (2026-12-30)
+## Review outcome
 
-A delegated AI peer reviewer, separate from the implementation agent, examined the non-numerical archive inspector, shared parser, tests, packaging, assurance packet and release issue. Review disposition: functionally coherent for ordinary completed, unchanged local files. Findings: bound record storage and test duration; clarify the file and floating-point conversion guarantees; expand archive regressions and verify source preservation; keep the coverage threshold approval separate. The first four findings were resolved in [PR #24](https://github.com/glencornell/target-tracker/pull/24), merged into `v2` with [all seven post-merge CI jobs passing](https://github.com/glencornell/target-tracker/actions/runs/52830844412). The maintainer-approved 80% per-file line coverage gate is tracked separately as [#25](https://github.com/glencornell/target-tracker/issues/25); the [modernization plan](modernization-plan.md#phase-e-software-peer-review-burn-down) contains the finding-by-finding disposition. This review is not a professional geospatial assessment, numerical reference evidence or numerical approval.
+The delegated reviewer checked the implementation, reference values, error comparisons and CI evidence on [PR #30](https://github.com/glencornell/target-tracker/pull/30). The [initial matrix](https://github.com/glencornell/target-tracker/actions/runs/52886276955) passed with the Ubuntu PROJ 9.4 package. No discrepancy exceeded the agreed limits. The reviewer requested explicit diagnostics for failed output writes. Both help and normal output now have regression tests for that path. This is independent software and numerical cross-checking by an AI agent. No professional certification or field accuracy is claimed.
 
-## Reviewer record
-
-Independent technical review requires relevant subject-matter expertise. Review records should document the reviewer role, review date, agreed scope, reference material and rights, requirements and acceptance criteria, findings, unresolved concerns and technical disposition. Do not commit unnecessary personal data or private survey/location records. A delegated software reviewer may independently review engineering evidence; do not present that as professional geospatial certification or claim numerical results that were not tested.
-
-| Gate | Status |
-|---|---|
-| Maintainer confirms civilian-only intent | Confirmed; no separate record required |
-| Detailed technical requirements and independent acceptance criteria | Pending |
-| Independent reference evidence | Pending |
-| Dependency assessment and numerical implementation | Not delivered |
-| Independent validation of delivered results | Not started |
-
-`#17` and `#11` must remain open while these gates are unmet. No independent numerical validation is claimed by this document, and a successful build or data-contract test is not a substitute.
+The earlier archive review and coverage dispositions are in the [plan](modernization-plan.md#phase-e-software-peer-review-burn-down). See [dependency provenance](proj.md) for version choices and [release readiness](release-readiness.md) for remaining work.

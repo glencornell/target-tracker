@@ -1,6 +1,6 @@
 # Offline geographic data assurance
 
-Work package [#8](https://github.com/glencornell/target-tracker/issues/8). This record is an evidence-based review of the **retained data contract only**. No physical measurement, coordinate transformation, direction computation, dynamic tracking or device-facing result is supplied by the new library.
+Work package [#8](https://github.com/glencornell/target-tracker/issues/8). This record is an evidence-based review of the **retained data contract only**. The subsequent PROJ-backed calculation has [separate numerical evidence](phase-e-review-packet.md).
 
 ## Independent reference evidence
 
@@ -18,16 +18,4 @@ Test inputs are synthetic boundary and value-contract checks derived from publis
 
 ## Dispositions and limitations
 
-The legacy unit inconsistencies and unvalidated numerical implementations are not fixed by transferring their calculations. The legacy implementations and applications have been retired and deleted from the active branch; their historical source remains accessible at the reviewed baseline. There are **no retained numerical algorithms** to certify.
-
-No independent qualified geodesist has reviewed any new numerical implementation, and no numerical accuracy claim is made. The reference comparison is a limited data-domain review, not expert certification of a real-world measurement or fitness for any application. Any future proposal to add numerical geographic operations must have independent technical review with relevant subject-matter expertise, agreed reference evidence and acceptance criteria before numerical acceptance. A separate written civilian-use attestation is not required. Do not use these tests as evidence for such operations.
-
-Release limitation: the supported library is a passive data-value foundation and offline syntax/domain validator. No transformation, physical accuracy, device, or tracking capability is supported.
-
-**Maintainer decision (2026-12-30):** close #8 for the data-only scope after the reference-domain and retirement evidence is verified. Require independent review before any future numerical functionality is accepted. This is scope acceptance, not independent expert or numerical certification.
-
-**Phase E follow-up:** [#17](https://github.com/glencornell/target-tracker/issues/17) tracks restoration of civilian offline numerical functionality and both named CLI workflows. It requires independent technical review with relevant subject-matter expertise, traceable reference evidence and prior agreed tolerances; the historical closure of #8 does not satisfy that new gate. #11 remains blocked pending that work.
-
-**Phase F follow-up:** [#19](https://github.com/glencornell/target-tracker/issues/19), [#20](https://github.com/glencornell/target-tracker/issues/20) and [#21](https://github.com/glencornell/target-tracker/issues/21) require an independent assessment of the passive civilian GPS reporting workflow, including source-report fidelity, observed cadence, quality/uncertainty metadata, privacy and limitations. Such evidence does not certify numerical direction computation or operational tracking; Phase E's separate offline numerical review remains required.
-
-The initial Phase E [archive inspector](archive-inspector.md) shares the existing parser and validated data-value contract. Its aggregate counts do not establish measurement accuracy or numerical correctness. The [review packet](phase-e-review-packet.md) remains pending independent approval; no numerical implementation or dependency has been selected.
+The historical implementation was retired. Issue #8 was accepted for data validity only. Its checks establish neither measurement quality nor numerical accuracy. The [Phase E review](phase-e-review-packet.md) covers the new fixed-site operation. The archive inspector reports only aggregate data quality. Phase F reporting and any future operations require their own evidence.

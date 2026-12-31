@@ -6,12 +6,22 @@
 #include <limits>
 #include <string_view>
 
+static auto output_status() -> int
+{
+    if (std::cout << std::flush) {
+        return 0;
+    }
+    std::cerr << "error: output write failed\n";
+    return 1;
+}
+
 auto main(int argc, char** argv) -> int
 {
     constexpr auto usage = "Usage: look-angle-calculator LAT,LON,HEIGHT LAT,LON,HEIGHT\n"
                            "Observer then site, degrees and WGS 84 ellipsoidal meters.\n";
     if (argc == 2 && std::string_view{argv[1]} == "--help") {
-        return (std::cout << usage << std::flush) ? 0 : 1;
+        std::cout << usage;
+        return output_status();
     }
     if (argc != 3) {
         std::cerr << usage;
@@ -43,6 +53,6 @@ auto main(int argc, char** argv) -> int
         std::cout << "undefined";
     }
     std::cout << "\nelevation_deg=" << result->elevation_degrees
-              << "\nslant_range_m=" << result->slant_range_meters << '\n' << std::flush;
-    return std::cout ? 0 : 1;
+              << "\nslant_range_m=" << result->slant_range_meters << '\n';
+    return output_status();
 }

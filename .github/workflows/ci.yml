@@ -102,6 +102,23 @@ jobs:
           cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" \
             -DMIN_LINE_PERCENT=80 -P tests/check_coverage.cmake | tee build/coverage/source-report.txt
 
+  proj-bootstrap:
+    name: Configure pinned PROJ with CPM
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends sqlite3 libsqlite3-dev
+      - name: Configure pinned source and repeat with local checkout
+        run: |
+          cmake -S cmake/proj -B build/deps -DCPM_SOURCE_CACHE="$PWD/build/cache"
+          checkout="$(find "$PWD/build/cache" -name .git -type d -print -quit)"
+          test -n "$checkout"
+          src="$(dirname "$checkout")"
+          test "$(git -C "$src" rev-parse HEAD)" = "41f79ccfe107d3951dac6826f289b55d17cc3b81"
+          cmake -S cmake/proj -B build/offline -DCPM_PROJ_SOURCE="$src" -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+
   qt-free:
     name: Minimal Linux / no Qt
     runs-on: ubuntu-24.04
