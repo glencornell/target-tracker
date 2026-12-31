@@ -21,7 +21,7 @@ observer,UNIX_MS,LAT_DEG,LON_DEG,HEIGHT_M[,ACCURACY_M]
 target,UNIX_MS,nofix
 ```
 
-Use UTC Unix milliseconds from the measurement, nonnegative signed 64-bit integers. Synchronize receiver and host clocks. Use decimal WGS 84 latitude and longitude and **ellipsoidal** height from −12000 through 100000 metres. Convert sea-level altitude upstream using an appropriate reference. Supply optional finite nonnegative receiver accuracy in metres only when known. Zero is distinct from omission. This metadata gives no uncertainty bound for the angles. Report lost fixes explicitly with `nofix`. The line limit is 4096 bytes excluding LF.
+Use UTC Unix milliseconds from the measurement, nonnegative signed 64-bit integers. Synchronize receiver and host clocks. Use decimal WGS 84 latitude and longitude and **ellipsoidal** height from −12000 through 100000 metres. Convert sea-level altitude upstream using an appropriate reference. Supply optional finite nonnegative receiver accuracy in metres only when known. Zero is distinct from omission. This metadata gives no uncertainty bound for the angles. Report lost fixes explicitly with `nofix`. Nonzero decimal fields that underflow to zero and embedded carriage returns are invalid. The line limit is 4096 bytes excluding LF.
 
 ## State and timing
 

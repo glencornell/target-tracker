@@ -39,6 +39,9 @@ auto parse(std::string_view line) -> std::optional<GpsReport>
     if (line.ends_with('\r')) {
         line.remove_suffix(1);
     }
+    if (line.find('\r') != line.npos) {
+        return {};
+    }
     const auto role = take_field(line);
     std::int64_t time{};
     if ((role != "observer" && role != "target") || !number(take_field(line), time)) {

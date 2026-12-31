@@ -38,6 +38,11 @@ namespace {
         !std::isfinite(value)) {
         return std::nullopt;
     }
+    // A nonzero decimal rounded to zero can silently imply perfect accuracy.
+    const auto significand = field.substr(0, field.find_first_of("eE"));
+    if (value == 0 && significand.find_first_of("123456789") != field.npos) {
+        return std::nullopt;
+    }
     return value;
 }
 
