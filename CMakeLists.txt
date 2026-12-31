@@ -60,8 +60,9 @@ set_target_properties(target_tracker_toolchain_probe PROPERTIES
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
-# The supported library contains portable data/value contracts only.
-add_library(geotracker STATIC src/geographic_coordinate.cpp)
+find_package(PROJ 9 CONFIG REQUIRED)
+add_library(geotracker STATIC src/geographic_coordinate.cpp src/look_angle.cpp)
+target_link_libraries(geotracker PRIVATE PROJ::proj)
 add_library(geotracker::geotracker ALIAS geotracker)
 target_include_directories(geotracker PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -100,6 +101,11 @@ set_target_properties(target_tracker_cli PROPERTIES
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO)
 
+add_executable(look_angle_calculator apps/look_angle_calculator.cpp)
+target_link_libraries(look_angle_calculator PRIVATE
+    geotracker_record_parser geotracker::geotracker target_tracker_project_options)
+set_target_properties(look_angle_calculator PROPERTIES OUTPUT_NAME look-angle-calculator CXX_EXTENSIONS NO)
+
 # Instrumented artifacts are for verification, not installation.
 if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
     set(package_dir "${CMAKE_INSTALL_LIBDIR}/cmake/geotracker")
@@ -110,7 +116,7 @@ if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
 
     install(TARGETS geotracker EXPORT geotrackerTargets
         ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
-    install(TARGETS geotracker_validate target_tracker_cli
+    install(TARGETS geotracker_validate target_tracker_cli look_angle_calculator
         RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
     install(DIRECTORY include/geotracker
         DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
@@ -122,6 +128,13 @@ if(NOT TARGET_TRACKER_ENABLE_SANITIZERS AND NOT TARGET_TRACKER_ENABLE_COVERAGE)
 endif()
 
 if(BUILD_TESTING)
+    add_executable(look_angle_tests tests/look_angle_tests.cpp)
+    target_link_libraries(look_angle_tests PRIVATE geotracker::geotracker target_tracker_project_options)
+    set_target_properties(look_angle_tests PROPERTIES CXX_EXTENSIONS NO)
+    add_test(NAME look_angle_reference COMMAND look_angle_tests)
+    add_test(NAME look_angle_cli COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/look_angle_cli.sh
+        $<TARGET_FILE:look_angle_calculator>)
+    set_tests_properties(look_angle_cli PROPERTIES TIMEOUT 60)
     add_test(NAME toolchain_contract COMMAND target_tracker_toolchain_probe)
 
     # This target only compiles; it checks the public header and consumer contract.
@@ -162,4 +175,4 @@ if(BUILD_TESTING)
     set_tests_properties(offline_validator_contract offline_archive_contract PROPERTIES TIMEOUT 60)
 endif()
 
-message(STATUS "Building the portable data-only library, offline validator, archive inspector and toolchain probe")
+message(STATUS "Building the PROJ-backed survey library and offline utilities")
