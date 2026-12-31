@@ -26,6 +26,8 @@ foreach(directory IN ITEMS src apps)
 endforeach()
 
 set(entries
+    "geotracker.dir/src/gps_tracker.cpp"
+    "target_tracker_cli.dir/apps/live.cpp"
     "geotracker.dir/src/look_angle.cpp"
     "look_angle_calculator.dir/apps/look_angle_calculator.cpp"
     "geotracker.dir/src/geographic_coordinate.cpp"

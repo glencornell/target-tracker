@@ -21,6 +21,8 @@ namespace {
     return field.substr(begin, end - begin + 1);
 }
 
+} // namespace
+
 [[nodiscard]] auto parse_decimal(std::string_view field) -> std::optional<double>
 {
     field = trim(field);
@@ -39,6 +41,7 @@ namespace {
     return value;
 }
 
+namespace {
 [[nodiscard]] auto error_message(CoordinateError error) noexcept -> std::string_view
 {
     switch (error) {

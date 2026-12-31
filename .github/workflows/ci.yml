@@ -64,6 +64,8 @@ jobs:
           printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
           "$relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
           "$relocated/bin/look-angle-calculator" 0,0,0 0,0,10
+          time_ms=$(date +%s%3N)
+          printf 'observer,%s,0,0,0\ntarget,%s,0,0,10\n' "$time_ms" "$time_ms" | "$relocated/bin/target-tracker" --live | grep 'status=ready'
           cmake -S examples -B "$RUNNER_TEMP/geotracker-example" \
             -DCMAKE_PREFIX_PATH="$relocated"
           cmake --build "$RUNNER_TEMP/geotracker-example" --parallel
@@ -186,6 +188,8 @@ jobs:
           printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
           "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
           "$RUNNER_TEMP/geotracker-relocated/bin/look-angle-calculator" 0,0,0 0,0,10
+          time_ms=$(date +%s%3N)
+          printf 'observer,%s,0,0,0\ntarget,%s,0,0,10\n' "$time_ms" "$time_ms" | "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker" --live | grep 'status=ready'
           for executable in "$RUNNER_TEMP/geotracker-relocated/bin/look-angle-calculator" build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate" "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker"; do
             dependencies="$(ldd "$executable")"
             printf '%s\n' "$dependencies"
