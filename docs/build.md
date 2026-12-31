@@ -1,12 +1,10 @@
-# Build and verification
+# Build and integrate
 
-## Supported build
+## Requirements
 
-Install [PROJ 9](proj.md) first. Linux is the initial supported environment. Use CMake 3.28 or later, Make, and GCC 14 (GNU standard library) or Clang 18 with a compatible C++23 standard library. On Ubuntu 24.04 the CI Clang configuration uses libc++ 18 and libc++abi 18 development packages. The compiler probe requires C++23 language mode, `std::expected` and `std::to_underlying`; unsupported compiler/library combinations fail compilation.
+Linux, CMake 3.28+, Make, GCC 14+ or Clang 18+ with a C++23 standard library, and [PROJ 9 development files](proj.md). On Ubuntu 24.04, install `libproj-dev` and the chosen compiler. Clang CI uses libc++ and libc++abi.
 
-The supported build produces the static `geotracker` survey library (CMake alias `geotracker::geotracker`), the `look-angle-calculator`, `geotracker-validate` and `target-tracker` (archive and [live GPS](live-gps.md) modes) commands, and a separate non-installed toolchain probe. With testing enabled, a standalone consumer-header compile check, a library-linked contract test and utility integration tests are included. The historical Qt/qmake code has been removed from the active tree; no old numerical or application behavior is claimed validated.
-
-## Commands
+## Build from source
 
 From the repository root:
 
@@ -16,46 +14,31 @@ cmake --build --preset debug --parallel
 ctest --preset debug
 ```
 
-Use the `release` preset for Release builds. Presets place output in separate `build/<preset>` directories. When changing toolchains, use a clean build directory (for example, configure with `--fresh`) rather than reusing the previous compiler cache.
+Use `release` for an optimized build. Build directories are `build/<preset>`. Configure with `--fresh` when switching compilers. For Clang use `CXX=clang++-18 CXXFLAGS=-stdlib=libc++`.
 
-For the initial Clang baseline, install Clang 18, libc++ 18 and libc++abi 18 development packages, then use a fresh configuration:
-
-```sh
-CXX=clang++-18 CXXFLAGS=-stdlib=libc++ cmake --fresh --preset debug
-cmake --build --preset debug --parallel
-ctest --preset debug
-```
-
-The documented presets enable tests and treat project-owned warnings as errors. Custom configurations may disable the latter with `-DTARGET_TRACKER_WARNINGS_AS_ERRORS=OFF`. `-DBUILD_TESTING=OFF` disables CTest registration, not compilation of the toolchain probe.
-
-## Diagnostics
-
-Use GCC 14 and separate directories for instrumentation:
+## Install and use
 
 ```sh
-CXX=g++-14 cmake --preset sanitizers
-cmake --build --preset sanitizers --parallel
-ctest --preset sanitizers
-
-CXX=g++-14 cmake --preset coverage
-cmake --build --preset coverage --parallel
-ctest --preset coverage
-cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" -P tests/check_coverage.cmake
+cmake --preset release -DBUILD_TESTING=OFF
+cmake --build --preset release --parallel
+cmake --install build/release --prefix "$PWD/install"
 ```
 
-The live GPS process test uses Bash, GNU date, sleep and `/dev/full` on Linux. CTest reports failures and fails when no tests are found. All CLI process suites have a 60-second timeout. Sanitizers fail on findings. The coverage job reports separate statistics for the library, internal parser, calculator, validator, live GPS and archive inspector implementation files. Test harnesses, the toolchain probe, and headers (including standard-library code) are excluded from the metric. The public header is directly tested through compile-time and runtime contracts. The coverage job also runs `bash tests/check_coverage_policy.sh` to exercise the coverage threshold with synthetic gcov summaries, including a below-threshold failure. CI enforces `MIN_LINE_PERCENT=80` for each retained implementation file, as approved in #25. For local informational reporting, the script defaults to 0; pass `-DMIN_LINE_PERCENT=80` to reproduce the CI gate. Keep retained project-owned C++ implementation files under `src/` or `apps/` and enroll each `.cpp`, `.cc` or `.cxx` translation unit in `tests/check_coverage.cmake` using its corresponding CMake object directory. The coverage check rejects missing, stale or duplicate source enrollment before collecting gcov summaries; the synthetic policy suite includes missing/stale enrollment cases. Tests, probes, examples, headers and third-party sources outside those production source directories are excluded. Coverage is not correctness certification.
+In your CMake project:
 
-## Dependencies
+```cmake
+find_package(geotracker CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE geotracker::geotracker)
+```
 
-Use the [PROJ dependency guide](proj.md) for package installation, the pinned CPM build, offline use and notices. The optional reference regeneration script uses mpmath 1.3.0. Building and running the C++ tests requires no Python packages.
+Configure your project with `-DCMAKE_PREFIX_PATH=/path/to/install`. The exported target propagates the C++23 requirement; PROJ 9 must also be discoverable.
 
-## CI
+To build the [standalone example](../examples/coordinate.cpp):
 
-The Actions workflow builds and tests Debug and Release with GCC and Clang; separate GCC jobs exercise sanitizers and coverage. A clean Ubuntu container job verifies Qt packages and legacy build files are absent, builds/tests the code, and inspects executable dependencies. Release matrix jobs install, relocate and consume the exported package with both supported toolchains. The minimal container also verifies a relocated installation from a build with tests disabled. Ubuntu 24.04, CMake 3.28+ and the specified compiler/library baseline are checked through the actual job commands. Neither the toolchain probe, data-contract tests nor the utility integration checks establish legacy functionality or numerical accuracy. See [data assurance](data-assurance.md) and [offline validator usage](offline-validator.md).
+```sh
+cmake -S examples -B build/example -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build build/example
+./build/example/coordinate
+```
 
-
-## Install and contribute
-
-Use the `release` preset and `cmake --install build/release --prefix /path/to/staging`. Downstream projects use `find_package(geotracker CONFIG REQUIRED)` and link `geotracker::geotracker`; set `CMAKE_PREFIX_PATH` to the staging prefix. The installed commands are `geotracker-validate`, `look-angle-calculator` and `target-tracker`. Instrumented builds intentionally omit install rules.
-
-Keep examples distinct from tests. Before proposing changes, run Debug and Release tests, then the sanitizer and coverage presets using GCC. Add deterministic regression tests for changed contracts and document any new dependency or limitation.
+The installation contains headers, a static library, CMake package files and three executables. Instrumented builds cannot be installed. See [release status](release-readiness.md) before redistribution.

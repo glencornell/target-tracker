@@ -1,0 +1,14 @@
+# Command-line tools
+
+The [installation](build.md#install-and-use) includes three executables:
+
+| Command | Purpose |
+| --- | --- |
+| [geotracker-validate](offline-validator.md) | Validate geographic text records |
+| [target-tracker FILE](archive-inspector.md) | Summarize quality of a local archive |
+| [look-angle-calculator](look-angle.md) | Calculate fixed-site geometry |
+| [target-tracker --live](live-gps.md) | Accept GPS reports |
+
+Use `--help` for command syntax. Run executables from the installation's `bin/` or `build/debug/`.
+
+Use synthetic or authorized records only.
