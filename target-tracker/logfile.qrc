@@ -1,6 +1,0 @@
-<RCC>
-    <qresource prefix="/">
-        <file>sim-data/log-short.txt</file>
-        <file>sim-data/log-long.txt</file>
-    </qresource>
-</RCC>

@@ -1,0 +1,6 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(PROJ 9 CONFIG)
+include("${CMAKE_CURRENT_LIST_DIR}/geotrackerTargets.cmake")
+check_required_components(geotracker)

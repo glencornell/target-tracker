@@ -1,0 +1,201 @@
+name: C++23 library CI
+
+on:
+  pull_request:
+    branches: [main, v2]
+  push:
+    branches: [main, v2]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: ${{ matrix.compiler }} / ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        preset: [debug, release]
+        include:
+          - compiler: gcc
+            cxx: g++-14
+            cxxflags: ""
+          - compiler: clang
+            cxx: clang++-18
+            cxxflags: "-stdlib=libc++"
+    env:
+      CXX: ${{ matrix.cxx }}
+      CXXFLAGS: ${{ matrix.cxxflags }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Clang standard library
+        if: matrix.compiler == 'clang'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libc++-18-dev libc++abi-18-dev
+      - name: Toolchain versions
+        run: |
+          cmake --version
+          "$CXX" --version
+      - name: Install PROJ
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libproj-dev
+      - name: Configure
+        run: cmake --preset "${{ matrix.preset }}"
+      - name: Build
+        run: cmake --build --preset "${{ matrix.preset }}" --parallel
+      - name: Test
+        run: ctest --preset "${{ matrix.preset }}"
+      - name: Install, relocate and test downstream consumer
+        if: matrix.preset == 'release'
+        run: |
+          stage="$RUNNER_TEMP/geotracker-original"
+          relocated="$RUNNER_TEMP/geotracker-relocated"
+          cmake --install build/release --prefix "$stage"
+          mv "$stage" "$relocated"
+          cmake -S tests/consumer -B "$RUNNER_TEMP/geotracker-consumer" \
+            -DGEOTRACKER_TEST_PREFIX="$relocated"
+          cmake --build "$RUNNER_TEMP/geotracker-consumer" --parallel
+          ctest --test-dir "$RUNNER_TEMP/geotracker-consumer" --output-on-failure
+          printf '0,0\n' | "$relocated/bin/geotracker-validate"
+          printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
+          "$relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
+          "$relocated/bin/look-angle-calculator" 0,0,0 0,0,10
+          time_ms=$(date +%s%3N)
+          printf 'observer,%s,0,0,0\ntarget,%s,0,0,10\n' "$time_ms" "$time_ms" | "$relocated/bin/target-tracker" --live | grep 'status=ready'
+          cmake -S examples -B "$RUNNER_TEMP/geotracker-example" \
+            -DCMAKE_PREFIX_PATH="$relocated"
+          cmake --build "$RUNNER_TEMP/geotracker-example" --parallel
+          "$RUNNER_TEMP/geotracker-example/coordinate"
+
+  instrumented:
+    name: GCC / ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [sanitizers, coverage]
+    env:
+      CXX: g++-14
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install PROJ
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libproj-dev
+      - name: Configure
+        run: cmake --preset "${{ matrix.preset }}"
+      - name: Build
+        run: cmake --build --preset "${{ matrix.preset }}" --parallel
+      - name: Test
+        run: ctest --preset "${{ matrix.preset }}"
+      - name: Verify retained implementation coverage policy mechanism
+        if: matrix.preset == 'coverage'
+        run: bash tests/check_coverage_policy.sh
+      - name: Report retained implementation coverage
+        if: matrix.preset == 'coverage'
+        run: |
+          set -o pipefail
+          cmake -DGCOV=gcov-14 -DBUILD_DIR="$PWD/build/coverage" \
+            -DMIN_LINE_PERCENT=80 -P tests/check_coverage.cmake | tee build/coverage/source-report.txt
+
+  proj-bootstrap:
+    name: Configure pinned PROJ with CPM
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends sqlite3 libsqlite3-dev
+      - name: Configure pinned source and repeat with local checkout
+        run: |
+          cmake -S cmake/proj -B build/deps -DCPM_SOURCE_CACHE="$PWD/build/cache"
+          checkout="$(find "$PWD/build/cache" -name .git -type d -print -quit)"
+          test -n "$checkout"
+          src="$(dirname "$checkout")"
+          test "$(git -C "$src" rev-parse HEAD)" = "41f79ccfe107d3951dac6826f289b55d17cc3b81"
+          cmake -S cmake/proj -B build/offline -DCPM_PROJ_SOURCE="$src" -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+
+  qt-free:
+    name: Minimal Linux / no Qt
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:24.04
+    env:
+      CXX: g++-14
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install minimal build tools
+        run: |
+          echo 'Acquire::Retries "3"; Acquire::http::Timeout "30";' > /etc/apt/apt.conf.d/80-ci-retries
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git g++-14 cmake make binutils libproj-dev
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Verify Qt packages and legacy build files are absent
+        run: |
+          packages="$(dpkg-query -W -f='${db:Status-Abbrev} ${binary:Package}\n')"
+          if printf '%s\n' "$packages" | grep -Ei '^ii[[:space:]]+(libqt|qt|qmake|python[23]-(pyqt|pyside))'; then
+            echo "Unexpected Qt package installed" >&2
+            exit 1
+          fi
+          if test -n "$(git ls-files '*.pro' '*.pri' '*.qrc')"; then
+            echo "Legacy qmake/resource metadata present" >&2
+            exit 1
+          fi
+          if grep -RE '(^[[:space:]]*#[[:space:]]*include[[:space:]]*[<"]Q[A-Za-z]|Q_OBJECT|Q_GADGET|find_package\([[:space:]]*Qt)' include src apps tests cmake CMakeLists.txt; then
+            echo "Qt code/build reference present" >&2
+            exit 1
+          fi
+      - name: Configure
+        run: cmake --preset debug
+      - name: Build
+        run: cmake --build --preset debug --parallel
+      - name: Test
+        run: ctest --preset debug
+      - name: Inspect built artifact dependencies
+        run: |
+          for executable in build/debug/look-angle-calculator build/debug/geotracker-validate build/debug/target-tracker build/debug/geotracker_value_tests build/debug/target_tracker_toolchain_probe; do
+            echo "Dependencies: $executable"
+            dependencies="$(ldd "$executable")"
+            printf '%s\n' "$dependencies"
+            if printf '%s\n' "$dependencies" | grep -Ei '(libQt|not found)'; then
+              echo "Qt or unresolved dependency present" >&2
+              exit 1
+            fi
+          done
+          echo "Static library unresolved symbol entries (for inspection):"
+          nm -C -u build/debug/libgeotracker.a
+      - name: Install with tests disabled and consume without Qt
+        run: |
+          cmake -S . -B build/install -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF -DTARGET_TRACKER_WARNINGS_AS_ERRORS=ON
+          cmake --build build/install --parallel
+          cmake --install build/install --prefix "$RUNNER_TEMP/geotracker-stage"
+          mv "$RUNNER_TEMP/geotracker-stage" "$RUNNER_TEMP/geotracker-relocated"
+          cmake -S tests/consumer -B build/consumer \
+            -DGEOTRACKER_TEST_PREFIX="$RUNNER_TEMP/geotracker-relocated"
+          cmake --build build/consumer --parallel
+          ctest --test-dir build/consumer --output-on-failure
+          printf '0,0\n' | "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate"
+          printf '0,0\n' > "$RUNNER_TEMP/geotracker-archive.txt"
+          "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker" "$RUNNER_TEMP/geotracker-archive.txt"
+          "$RUNNER_TEMP/geotracker-relocated/bin/look-angle-calculator" 0,0,0 0,0,10
+          time_ms=$(date +%s%3N)
+          printf 'observer,%s,0,0,0\ntarget,%s,0,0,10\n' "$time_ms" "$time_ms" | "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker" --live | grep 'status=ready'
+          for executable in "$RUNNER_TEMP/geotracker-relocated/bin/look-angle-calculator" build/consumer/consumer "$RUNNER_TEMP/geotracker-relocated/bin/geotracker-validate" "$RUNNER_TEMP/geotracker-relocated/bin/target-tracker"; do
+            dependencies="$(ldd "$executable")"
+            printf '%s\n' "$dependencies"
+            if printf '%s\n' "$dependencies" | grep -Ei '(libQt|not found)'; then
+              echo "Qt or unresolved dependency present" >&2
+              exit 1
+            fi
+          done
