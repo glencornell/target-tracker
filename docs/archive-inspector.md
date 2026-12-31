@@ -1,12 +1,10 @@
-# Offline archive inspector
+# Archive inspector
 
-`target-tracker` inspects a finite local file of authorized, archived civilian geographic records, reusing the same text grammar and validated value contract as [geotracker-validate](offline-validator.md). It is an aggregate data-quality report, not a moving-object tracker or look-angle calculator.
-
-Use only synthetic or consented records with documented provenance. The initial format is the existing two- or three-field decimal record format (latitude, longitude, optional ellipsoidal height); no time, source, precision or accuracy metadata is assumed or invented. This is not a general CSV parser, GPS receiver or legacy log-file reader.
+`target-tracker FILE` summarizes one completed local regular file of geographic records using the [validator format](offline-validator.md#record-format). It does not modify the file or print coordinates.
 
 ```sh
 printf '0,0\n1,-1,0\n' > archive.txt
-./build/debug/target-tracker archive.txt
+target-tracker archive.txt
 ```
 
 ```text
@@ -17,14 +15,6 @@ Height present: 1
 Height absent: 1
 ```
 
-A record has a maximum of 4096 input bytes excluding LF (a terminal CR counts). An oversized record or read error aborts inspection without an aggregate summary. On completed input, the tool counts all lines, checks each record using the common parser, and reports total records, valid/invalid records, and height availability among valid records only. No coordinates or trajectories are printed, and the file is not modified. For a mixed archive, it reports aggregate counts and the first invalid record's line number and reason without echoing its contents.
+Height counts include valid records only. Mixed archives report aggregate counts and the first invalid line; an oversized record or read failure aborts without a summary.
 
-| Exit | Meaning |
-|---|---|
-| 0 | Nonempty archive entirely valid, or help printed. |
-| 1 | A record is invalid, file unavailable/unreadable/empty, read or output error. |
-| 2 | Invalid command syntax. |
-
-One explicit, completed local regular file that remains unchanged during processing is required. The pre-open pathname check does not guarantee file stability or completion. File mode rejects stdin and multiple files. Use [target-tracker --live](live-gps.md) for GPS streams. The caller is responsible for source authorization, reference convention, provenance and measurement quality. The shared parser validates represented finite C++ `double` values rather than exact decimal numbers; conversion may round. Valid records are not necessarily accurate measurements.
-
-Use the separate [look-angle calculator](look-angle.md) for a pair of fixed sites.
+Exit 0: nonempty valid archive/help; 1: invalid record, empty archive or I/O failure; 2: invalid usage. Standard input is not accepted in archive mode.
